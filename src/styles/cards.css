@@ -1,0 +1,17 @@
+/* Card motion: edge light, tilt and press. Only transform and opacity change. */
+.stat,.sign{position:relative}
+.edge{position:absolute;top:0;right:0;bottom:0;left:0;border-radius:inherit;pointer-events:none;opacity:0;transition:opacity .28s ease-out;z-index:2}
+.edge[data-e=t]{background:linear-gradient(180deg,rgba(255,176,74,.42),rgba(255,176,74,0) 44%)}
+.edge[data-e=l]{background:linear-gradient(90deg,rgba(255,176,74,.42),rgba(255,176,74,0) 44%)}
+.edge[data-e=b]{background:linear-gradient(0deg,rgba(255,108,158,.42),rgba(255,108,158,0) 44%)}
+.edge[data-e=r]{background:linear-gradient(270deg,rgba(255,108,158,.42),rgba(255,108,158,0) 44%)}
+[data-theme=day] .edge[data-e=b]{background:linear-gradient(0deg,rgba(184,23,79,.3),rgba(184,23,79,0) 44%)}
+[data-theme=day] .edge[data-e=r]{background:linear-gradient(270deg,rgba(184,23,79,.3),rgba(184,23,79,0) 44%)}
+/* While the pointer is on a target the script owns its transform, so the entrance and sign transitions step aside. */
+html.js[data-motion=full] .tilting.tilting{transition:background .25s,color .25s,border-color .25s,opacity .3s}
+html.js[data-motion=full] .flip.tilting.tilting{transition:none}
+.js[data-motion=full] .flip{transition:transform .18s ease-out}
+.js[data-motion=full] .flip.pressed{transform:scale(.985)}
+.js[data-motion=full] .stat.pressed{transform:scale(.985);transition:transform .14s ease-out}
+.js[data-motion=full] .sign.pressed:not([aria-selected=true]){transform:scale(.985);transition:transform .14s ease-out}
+.js[data-motion=full]:not([data-gentle]) .sign.pressed[aria-selected=true],.js[data-motion=full]:not([data-gentle]) .sign.rv.in.pressed[aria-selected=true]{transform:rotate(-1.5deg) scale(1.02);transition:transform .14s ease-out}

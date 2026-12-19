@@ -11,6 +11,7 @@ import { initSummary } from './summary';
 import { initRoute } from './route';
 import { initHorn } from './horn';
 import { initPage } from './page';
+import './cards';
 
 const R = document.documentElement;
 startWorld(); initSummary(); initRoute(); initHorn(); initPage();
