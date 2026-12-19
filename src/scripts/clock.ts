@@ -40,7 +40,8 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) run(
 addEventListener('pageshow', () => { run(); arm(); });
 
 /* every [data-clock] on the page is filled here */
-const TEXT: Record<string, () => string> = { time: timeText, short: shortText, date: dateText, diff: diffText, greet: greeting };
+// Motion off means nothing on the page ticks: hours and minutes only, like the tower.
+const TEXT: Record<string, () => string> = { time: () => (document.documentElement.dataset.motion === 'calm' ? shortText() : timeText()), short: shortText, date: dateText, diff: diffText, greet: greeting };
 const spots = [...document.querySelectorAll<HTMLElement>('[data-clock]')];
 if (spots.length) onTick(() => {
   const t = manila();

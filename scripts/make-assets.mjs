@@ -14,5 +14,6 @@ const s = await b.newPage({ viewport: { width: 1200, height: 630 } });
 // The loading screen would cover the hero, so mark it as already seen.
 await s.addInitScript(() => { try { sessionStorage.setItem('seen', '1'); } catch {} });
 await s.goto(url + '/'); await s.addStyleTag({ content: '.top{display:none!important}.hero{padding-top:2rem!important}' }); await s.waitForTimeout(4500);
+await s.addStyleTag({ content: '.dash,.wheel{display:none!important}' }); // a still picture shouldn't show a clock that never moves
 await s.screenshot({ path: 'public/share.png' });
 await b.close(); close(); console.log('CV PDFs and share image written');
