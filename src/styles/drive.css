@@ -22,7 +22,8 @@ html:not(.js) .face{grid-area:auto}html:not(.js) .flip{display:block}html:not(.j
 .js .card[data-flipped] .front{transform:rotateY(-180deg);pointer-events:none}.js .card[data-flipped] .back{transform:rotateY(0);pointer-events:auto}
 /* Reduced motion and weak devices: a crossfade, no 3D layers. Motion off: an instant swap. */
 .js:is([data-gentle],[data-quality=low]) .flip{transform-style:flat;perspective:none}
-.js:is([data-gentle],[data-quality=low]) .face{transition:opacity .25s}.js:is([data-gentle],[data-quality=low]) .back,.js:is([data-gentle],[data-quality=low]) .card[data-flipped] .front,.js:is([data-gentle],[data-quality=low]) .card[data-flipped] .back{transform:none}
+/* Fade only during a flip, so a drop in quality never lets the back show through. */
+.js:is([data-gentle],[data-quality=low]) .face{transition:none}.js:is([data-gentle],[data-quality=low]) .turning .face{transition:opacity .25s}.js:is([data-gentle],[data-quality=low]) .back,.js:is([data-gentle],[data-quality=low]) .card[data-flipped] .front,.js:is([data-gentle],[data-quality=low]) .card[data-flipped] .back{transform:none}
 .js:is([data-gentle],[data-quality=low]) .back,.js:is([data-gentle],[data-quality=low]) .card[data-flipped] .front{opacity:0}.js:is([data-gentle],[data-quality=low]) .card[data-flipped] .back{opacity:1}
 .js[data-motion=calm] .face{transition:none}
 @media(max-height:820px) and (min-width:701px){.face{padding:1.1rem 1.6rem;font-size:1rem}.card h3{font-size:clamp(1.9rem,4vw,2.9rem)}.card ul{margin-top:.5rem}.bco{font-size:clamp(1.6rem,3.4vw,2.4rem)}.flipb,.flipback{margin-top:.6rem}

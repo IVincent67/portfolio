@@ -5,6 +5,7 @@ const cards = $$('.card');
 
 export const setFlip = (card: HTMLElement, on: boolean, focus = true) => {
   if (card.hasAttribute('data-flipped') === on) return;
+  card.classList.add('turning'); setTimeout(() => card.classList.remove('turning'), 320);
   card.toggleAttribute('data-flipped', on);
   const f = card.querySelector<HTMLButtonElement>('.flipb'), b = card.querySelector<HTMLButtonElement>('.flipback'); if (!f || !b) return;
   f.setAttribute('aria-expanded', String(on));
