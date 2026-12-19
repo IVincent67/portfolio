@@ -2,6 +2,8 @@
 import '@fontsource-variable/anybody/standard.css';
 import '@fontsource-variable/atkinson-hyperlegible-next';
 import '../styles/base.css';
+import anybodyLatin from '@fontsource-variable/anybody/files/anybody-latin-standard-normal.woff2?url';
+import atkinsonLatin from '@fontsource-variable/atkinson-hyperlegible-next/files/atkinson-hyperlegible-next-latin-wght-normal.woff2?url';
 import { profile } from '../data/profile';
 interface Props { title?: string; description?: string }
 const { title = `${profile.brand} | ${profile.name}`, description = `${profile.name}, ${profile.role}. ${profile.intro}` } = Astro.props;
@@ -14,6 +16,8 @@ const { title = `${profile.brand} | ${profile.name}`, description = `${profile.n
     <title>{title}</title>
     <meta name="description" content={description} />
     <meta name="theme-color" content="#190A2E" />
+    <link rel="preload" as="font" type="font/woff2" href={anybodyLatin} crossorigin />
+    <link rel="preload" as="font" type="font/woff2" href={atkinsonLatin} crossorigin />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="canonical" href={new URL(Astro.url.pathname, Astro.site).href} />
@@ -27,11 +31,14 @@ const { title = `${profile.brand} | ${profile.name}`, description = `${profile.n
         var R = document.documentElement, get = function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } };
         R.classList.add('js');
         if (get('theme') === 'day') R.dataset.theme = 'day';
-        // The visitor's own choice wins. Without one, follow the device setting.
+        // Motion is on unless the visitor turned it off. Devices that ask for less get the gentle version.
         var m = get('motion'), sys = matchMedia('(prefers-reduced-motion: reduce)').matches;
-        R.dataset.motion = m === 'full' || m === 'calm' ? m : sys ? 'calm' : 'full';
-        if (sys && !m) R.dataset.ask = 'motion';
-        try { if (sessionStorage.getItem('seen')) R.dataset.seen = '1'; sessionStorage.setItem('seen', '1'); } catch (e) {}
+        R.dataset.motion = m === 'calm' ? 'calm' : 'full';
+        if (sys && m !== 'calm') {
+          R.setAttribute('data-gentle', '');
+          if (!m && !get('told')) { R.dataset.ask = 'motion'; try { localStorage.setItem('told', '1'); } catch (e) {} }
+        }
+        try { if (sessionStorage.getItem('seen')) R.dataset.seen = '1'; } catch (e) {}
       })();
     </script>
     <slot name="head" />

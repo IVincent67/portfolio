@@ -14,7 +14,7 @@ const links = [['#experience', 'Experience'], ['#skills', 'Skills'], ['#try', 'T
   <nav class="drawer" id="drawer" aria-label="Menu" hidden>{[...links, ['#contact', 'Contact']].map(([h, l]) => <a href={h}>{l}</a>)}</nav>
 </header>
 <div class="ask" id="ask" role="region" aria-label="Animation setting">
-  <p>Your device asks websites to hold back animation, so this is the still version.</p>
-  <button class="btn sm" id="play" type="button">Play the animated version</button>
-  <button class="chip" id="nope" type="button">Keep it still</button>
+  <p>Animation is on.</p>
+  <button class="btn sm" id="calm-now" type="button">Turn it off</button>
+  <button class="chip x" id="ask-x" type="button" aria-label="Close">&times;</button>
 </div>

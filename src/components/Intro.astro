@@ -1,0 +1,40 @@
+---
+import '../styles/intro.css';
+import { inlineSvg } from '../lib/svg';
+---
+<div class="intro" id="intro" aria-hidden="true">
+  <div class="st">
+    <div class="sunwrap"><i></i><Fragment set:html={inlineSvg('iv-mono.svg', 'iv')} /></div>
+    <div class="rd">
+      <b class="line"></b>
+      <svg class="jp" viewBox="0 0 120 50" width="96" height="40" aria-hidden="true" focusable="false">
+        <rect x="6" y="4" width="84" height="5" rx="2.5" fill="#FF4F8B"/>
+        <rect x="8" y="9" width="92" height="27" rx="3" fill="#E9EDF5"/><rect x="92" y="20" width="26" height="16" rx="5" fill="#E9EDF5"/>
+        <rect x="14" y="13" width="64" height="11" rx="2" fill="#FFCF8A"/><path d="M82 13h10l7 11H82z" fill="#9FE3F0"/>
+        <rect x="8" y="26" width="108" height="4" fill="#FF4F8B"/><rect x="8" y="30" width="108" height="2.5" fill="#FFB04A"/><rect x="8" y="32.5" width="108" height="3.5" fill="#2FD9C8"/>
+        <circle cx="30" cy="40" r="8" fill="#05020A"/><circle cx="30" cy="40" r="3.4" fill="#D6DDEC"/><circle cx="96" cy="40" r="8" fill="#05020A"/><circle cx="96" cy="40" r="3.4" fill="#D6DDEC"/>
+      </svg>
+    </div>
+    <p class="nx">Next stop: Ian Vincent Geyrozaga</p>
+  </div>
+  <script is:inline>
+    (function () {
+      var R = document.documentElement, el = document.getElementById('intro'), done = false;
+      if (!el || R.dataset.seen) { R.classList.add('go'); return; }
+      try { sessionStorage.setItem('seen', '1'); } catch (e) {}
+      var MIN = 900, MAX = 1900, fonts = false, world = false;
+      function leave() {
+        if (done) return; done = true;
+        removeEventListener('pointerdown', leave, true); removeEventListener('keydown', leave, true); removeEventListener('click', leave, true);
+        el.classList.add('out'); R.classList.add('go'); document.dispatchEvent(new Event('intro:done'));
+        setTimeout(function () { el.hidden = true; }, 700);
+      }
+      function check() { if (!done && fonts && world && performance.now() >= MIN) leave(); }
+      addEventListener('pointerdown', leave, true); addEventListener('keydown', leave, true); addEventListener('click', leave, true);
+      document.addEventListener('world:ready', function () { world = true; check(); });
+      if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { fonts = true; check(); }); else fonts = true;
+      setTimeout(check, Math.max(0, MIN - performance.now()));
+      setTimeout(leave, Math.max(0, MAX - performance.now()));
+    })();
+  </script>
+</div>

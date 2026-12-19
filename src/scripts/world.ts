@@ -1,163 +1,223 @@
 // The living backdrop: one canvas that draws Manila Bay. Scrolling drives the jeepney and moves the clock
 // from sunset, through night, to dawn at the contact form.
-import { $, clamp, smooth, calm } from './util';
+// Frame loop rule: nothing is allocated per frame. Palettes, sprites and layers are made at build time, in small chunks.
+import { $, clamp, smooth, calm, store, road } from './util';
+import { KEYS, STEPS, SKY_H, SEA_H, makePal, radial, beam, palm, drawJeepney, rr, rng, sheet, lerp, type Key, type Pal } from './world-art';
 
-type RGB = [number, number, number];
-interface Key { t: number; sky: string[]; sea: [string, string]; far: string; near: string; silh: string; stars: number; win: number; sun: number }
-const SKY_AT = [0, 0.26, 0.46, 0.6, 0.71];
-const KEYS: Record<string, Key[]> = {
-  sunset: [
-    { t: 0, sky: ['#2A1057', '#6B1D7C', '#C92F7E', '#FF6F61', '#FFB765'], sea: ['#F0607A', '#3A145C'], far: '#6A2470', near: '#2B0F45', silh: '#12061F', stars: 0, win: 0.12, sun: 0.55 },
-    { t: 0.3, sky: ['#180A3E', '#3F1464', '#83206F', '#C9446C', '#F08A62'], sea: ['#A83A72', '#220C44'], far: '#4A1A62', near: '#220C3C', silh: '#0F051B', stars: 0.4, win: 0.7, sun: 0.86 },
-    { t: 0.6, sky: ['#07041A', '#120A35', '#241050', '#3B1A63', '#5A2A72'], sea: ['#33195C', '#0D0628'], far: '#2B1452', near: '#170A33', silh: '#090313', stars: 1, win: 1, sun: 1.25 },
-    { t: 1, sky: ['#23205E', '#5C3A86', '#B4588F', '#F28C82', '#FFD59A'], sea: ['#E58A8C', '#3B2260'], far: '#7A4686', near: '#3A1D58', silh: '#160923', stars: 0.15, win: 0.35, sun: 0.72 },
-  ],
-  day: [
-    { t: 0, sky: ['#2FA9C4', '#62C6D2', '#A6E2DA', '#FFEBD0', '#FFD2B0'], sea: ['#3FB3BE', '#1D7C93'], far: '#8FC7CF', near: '#5C8FA6', silh: '#2A1846', stars: 0, win: 0, sun: 0.42 },
-    { t: 0.6, sky: ['#3C97C4', '#8DBFDB', '#DCC6DC', '#FFC3A8', '#FFA98E'], sea: ['#4FA3B4', '#27708E'], far: '#A39AC0', near: '#6E6C9C', silh: '#2A1846', stars: 0, win: 0.1, sun: 0.66 },
-    { t: 1, sky: ['#2FA9C4', '#62C6D2', '#A6E2DA', '#FFEBD0', '#FFD2B0'], sea: ['#3FB3BE', '#1D7C93'], far: '#8FC7CF', near: '#5C8FA6', silh: '#2A1846', stars: 0, win: 0, sun: 0.42 },
-  ],
-};
-const rgb = (h: string): RGB => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)) as RGB;
-const mix = (a: string, b: string, f: number) => { const x = rgb(a), y = rgb(b); return `rgb(${x.map((v, i) => Math.round(v + (y[i] - v) * f)).join(',')})`; };
-const lerp = (a: number, b: number, f: number) => a + (b - a) * f;
-const rng = (s: number) => () => ((s = (s * 16807) % 2147483647) - 1) / 2147483646;
-const sheet = (w: number, h: number) => { const c = document.createElement('canvas'); c.width = Math.max(1, Math.ceil(w)); c.height = Math.max(1, Math.ceil(h)); return c; };
-
-function at(theme: string, t: number) {
-  const K = KEYS[theme] ?? KEYS.sunset;
-  let i = 0; while (i < K.length - 2 && t > K[i + 1].t) i++;
-  const a = K[i], b = K[i + 1], f = clamp((t - a.t) / (b.t - a.t));
-  return { sky: a.sky.map((c, n) => mix(c, b.sky[n], f)), sea: [mix(a.sea[0], b.sea[0], f), mix(a.sea[1], b.sea[1], f)], far: mix(a.far, b.far, f), near: mix(a.near, b.near, f),
-    silh: mix(a.silh, b.silh, f), stars: lerp(a.stars, b.stars, f), win: lerp(a.win, b.win, f), sun: lerp(a.sun, b.sun, f) };
+const LEVELS = ['high', 'medium', 'low'];
+const LAMPS = [0.16, 0.5, 0.84], SPARK_COL = ['#FF4F8B', '#FFB04A', '#2FD9C8', '#FFF3E6'], MAXS = 512;
+interface Rig {
+  W: number; H: number; D: number; S: number; T: number;
+  sil: (HTMLCanvasElement | null)[]; tin: (HTMLCanvasElement | null)[]; wins: HTMLCanvasElement[]; jeep: HTMLCanvasElement | null;
+  sun: HTMLCanvasElement; glow: HTMLCanvasElement; moon: HTMLCanvasElement; lamp: HTMLCanvasElement; beam: HTMLCanvasElement;
+  tp: (Pal | null)[]; ts: number[]; done: boolean;
+  back: HTMLCanvasElement | null; bp: Pal | null; bt: number; // low only: sky and sea painted once per color step
 }
 
-function palm(c: CanvasRenderingContext2D, x: number, y: number, h: number, lean: number, s: number, seed: number) {
-  const r = rng(seed), tx = x + lean, ty = y - h, w = 8 * s;
-  c.beginPath(); c.moveTo(x - w, y); c.quadraticCurveTo(x + lean * 0.15 - w * 0.7, y - h * 0.55, tx - w * 0.45, ty); c.lineTo(tx + w * 0.45, ty);
-  c.quadraticCurveTo(x + lean * 0.15 + w * 0.9, y - h * 0.5, x + w * 1.2, y); c.fill();
-  for (const deg of [-168, -146, -122, -98, -72, -48, -24, -4, 14, 194]) {
-    const a = ((deg + r() * 14 - 7) * Math.PI) / 180, L = s * (125 + r() * 35);
-    const cx = tx + Math.cos(a) * L * 0.55, cy = ty + Math.sin(a) * L * 0.62 - 12 * s, ex = tx + Math.cos(a) * L, ey = ty + Math.sin(a) * L * 0.5 + L * 0.42;
-    const pt = (t: number) => [(1 - t) ** 2 * tx + 2 * t * (1 - t) * cx + t * t * ex, (1 - t) ** 2 * ty + 2 * t * (1 - t) * cy + t * t * ey];
-    c.lineWidth = 3 * s; c.beginPath(); c.moveTo(tx, ty); c.quadraticCurveTo(cx, cy, ex, ey); c.stroke();
-    for (let i = 1; i <= 18; i++) {
-      const t = i / 19, [px, py] = pt(t), [qx, qy] = pt(t + 0.05), d = Math.atan2(qy - py, qx - px), l = s * 46 * Math.sin(Math.PI * (0.12 + 0.8 * t)) ** 0.7;
-      for (const side of [-1, 1]) {
-        const lx = px + Math.cos(d + side) * l, ly = py + Math.sin(d + side) * l * 0.8 + l * 0.35;
-        c.beginPath(); c.moveTo(px - Math.cos(d) * 3.4 * s, py - Math.sin(d) * 3.4 * s); c.lineTo(lx, ly); c.lineTo(px + Math.cos(d) * 3.4 * s, py + Math.sin(d) * 3.4 * s); c.fill();
-      }
-    }
-  }
-}
+/* shared state, for the exports below */
+let skyName = '', fixedT: number | null = null, flashT = 0, jX = -9999, jY = -9999, jW = 0, jH = 0, wake = () => {};
+const pals = new Map<string, Pal>();
+const palFor = (n: string) => { let p = pals.get(n); if (!p) { p = makePal(KEYS[n] ?? KEYS.sunset); pals.set(n, p); } return p; };
+// A later package can add a sky (a list of keys like the ones in world-art) and switch to it.
+export function addSky(name: string, keys: Key[]) { KEYS[name] = keys; pals.delete(name); wake(); }
+export function setSky(name: string | null, fixedTime: number | null = null) { skyName = name ?? ''; fixedT = fixedTime; wake(); }
+export const jeepAt = (x: number, y: number) => x >= jX && x <= jX + jW && y >= jY && y <= jY + jH;
+export function flash() { flashT = 0.35; wake(); }
 
-function drawJeepney(s: number) {
-  const k = 2, cv = sheet(270 * s * k, 112 * s * k), c = cv.getContext('2d')!;
-  c.scale(s * k, s * k);
-  const box = (col: string, x: number, y: number, w: number, h: number, r: number | number[] = 0) => { c.fillStyle = col; c.beginPath(); c.roundRect(x, y, w, h, r); c.fill(); };
-  box('#B9C3D6', 34, 5, 150, 3, 2); for (let x = 40; x < 184; x += 18) box('#B9C3D6', x, 6, 2.5, 10);      // roof rack
-  box('#FF4F8B', 14, 14, 198, 9, [6, 8, 2, 2]);                                                               // roof
-  box('#E9EDF5', 20, 23, 182, 62, [2, 2, 0, 6]); box('#E9EDF5', 198, 50, 56, 35, [4, 12, 4, 0]);              // body and hood
-  box('#2A1038', 26, 27, 130, 22, 3);                                                                          // open side
-  c.fillStyle = '#FFCF8A'; c.globalAlpha = 0.9; c.fillRect(27, 28, 128, 20); c.globalAlpha = 1;
-  c.fillStyle = '#4B2350'; for (const x of [38, 60, 83, 104, 128]) { c.beginPath(); c.arc(x, 38, 5.4, 0, 7); c.fill(); c.beginPath(); c.roundRect(x - 8, 42, 16, 8, 5); c.fill(); }
-  for (let x = 26; x <= 158; x += 22) box('#E9EDF5', x, 25, 3, 25);
-  c.fillStyle = '#9FE3F0'; c.beginPath(); c.moveTo(166, 27); c.lineTo(190, 27); c.lineTo(201, 49); c.lineTo(166, 49); c.fill();
-  box('#2A1038', 178, 32, 9, 17, 4); c.fillStyle = '#4B2350'; c.beginPath(); c.arc(179, 35, 5, 0, 7); c.fill();  // driver
-  box('#FF4F8B', 20, 53, 226, 9); box('#FFB04A', 20, 62, 230, 4); box('#2FD9C8', 20, 66, 232, 7); box('#6B1D7C', 20, 73, 233, 12, [0, 0, 4, 6]);
-  c.fillStyle = '#FFF3E6'; c.font = '900 9px "Anybody Variable",sans-serif'; c.fillText('IVINCENT', 84, 82.2);
-  c.fillStyle = '#FFD25E'; for (const x of [154, 170, 186]) { c.beginPath(); for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + (i * Math.PI) / 5, r = i % 2 ? 1.7 : 4; c.lineTo(x + Math.cos(a) * r, 79 + Math.sin(a) * r); } c.fill(); }
-  box('#FFD25E', 166, 3, 34, 12, 3); c.fillStyle = '#2A1038'; c.font = '900 9px "Anybody Variable",sans-serif'; c.fillText('IV', 177, 12.4);
-  box('#C9D2E3', 250, 60, 7, 20, 3); for (let y = 62; y < 79; y += 4) box('#7E8AA6', 251, y, 5, 1.6); box('#C9D2E3', 224, 45, 3, 6); box('#FFD25E', 219, 42, 12, 4, 2);
-  box('#FFF6D8', 247, 53, 9, 8, 4); box('#C9D2E3', 244, 84, 22, 5, 2); box('#C9D2E3', 4, 84, 22, 4, 2); box('#FF5D5D', 16, 58, 5, 9, 2);
-  c.fillStyle = '#12061F'; for (const x of [58, 222]) { c.beginPath(); c.arc(x, 88, 19, Math.PI, 0); c.fill(); }
-  return cv;
-}
-
+let started = false;
 export function startWorld() {
   const cv = $<HTMLCanvasElement>('#world'); const g = cv?.getContext('2d', { alpha: false });
-  if (!cv || !g) return;
-  const R = document.documentElement;
-  let W = 0, H = 0, S = 1, D = 1, T = 0, farM = sheet(1, 1), nearM = farM, sideM = farM, farC = farM, nearC = farM, sideC = farM, wins: HTMLCanvasElement[] = [], jeep = farM;
-  let tintKey = '', sy = scrollY, vy = 0, drift = 0, time = 0, mx = 0, my = 0, tmx = 0, tmy = 0, last = 0, raf = 0, entered = calm() ? 1 : 0;
-  const stars = Array.from({ length: 110 }, ((r) => () => ({ x: r(), y: r() ** 1.5 * 0.5, s: 0.8 + r() * 1.4, p: r() * 6 }))(rng(7)));
-  let sparks: { x: number; y: number; vx: number; vy: number; l: number; c: string }[] = [];
-  const lampsAt = [0.16, 0.5, 0.84], drive = $('#experience'), contact = $('#contact');
+  if (!cv || !g || started) return; started = true;
+  const R = document.documentElement, c = g;
+  let L: Rig | null = null, level = 0, buildId = 0, building = false, fired = false, paused = false, go = false;
+  let sy = scrollY, vy = 0, drift = 0, rx = road.x, time = 0, mx = 0, my = 0, tmx = 0, tmy = 0, last = 0, lastDraw = 0, raf = 0, entered = calm() ? 1 : 0, nSpark = 0;
+  let P = palFor(R.dataset.theme ?? 'sunset'), pn = R.dataset.theme ?? 'sunset';
+  const drive = $('#experience'), contact = $('#contact');
 
-  function build() {
-    const w = cv!.clientWidth, h = cv!.clientHeight;
-    if (w === W && Math.abs(h - H) < 4) return;
-    W = w; H = h; D = Math.min(devicePixelRatio || 1, 1.5); cv!.width = W * D; cv!.height = H * D; S = clamp(H / 820, 0.62, 1.5) * (W < 700 ? 0.8 : 1);
-    const TW = 1700 * S; T = TW; const q = D;
-    const mk = (hh: number) => { const c = sheet(TW * q, hh * q), x = c.getContext('2d')!; x.scale(q * S, q * S); x.fillStyle = x.strokeStyle = '#fff'; return [c, x] as const; };
-    const r = rng(42), U = 1700;
-    { const [c, x] = mk(260 * S); for (let p = 0; p < U; ) { const bw = 34 + r() * 44, bh = 40 + r() * 100 + 90 * Math.exp(-(((p - 500) / 260) ** 2)); x.fillRect(p, 260 - bh, Math.min(bw, U - p) + 1, bh); p += bw; } farM = c; }
-    { const [c, x] = mk(300 * S); wins = [0, 1, 2].map(() => sheet(TW * q, 300 * S * q)); const wx = wins.map((v) => { const z = v.getContext('2d')!; z.scale(q * S, q * S); z.fillStyle = '#FFD27A'; return z; });
-      for (let p = 0; p < U; ) { const bw = Math.min(44 + r() * 48, U - p), bh = 34 + r() * 60 + 130 * Math.exp(-(((p - 330) / 220) ** 2)) + 110 * Math.exp(-(((p - 1280) / 190) ** 2)), top = 300 - bh;
+  /* stars and sparks live in fixed arrays */
+  const NS = 110, stx = new Float32Array(NS), sty = new Float32Array(NS), sts = new Float32Array(NS), stp = new Float32Array(NS);
+  { const r = rng(7); for (let i = 0; i < NS; i++) { stx[i] = r(); sty[i] = r() ** 1.5 * 0.5; sts[i] = 0.8 + r() * 1.4; stp[i] = r() * 6; } }
+  const spx = new Float32Array(MAXS), spy = new Float32Array(MAXS), svx = new Float32Array(MAXS), svy = new Float32Array(MAXS), spl = new Float32Array(MAXS), spc = new Uint8Array(MAXS);
+
+  /* quality: guess from the device, then measure real frame time and step */
+  const nav = navigator as Navigator & { deviceMemory?: number; connection?: { saveData?: boolean } };
+  const pin = LEVELS.indexOf(store.get('quality') ?? '');
+  { const cores = nav.hardwareConcurrency || 4, mem = nav.deviceMemory || 4;
+    level = pin >= 0 ? pin : nav.connection?.saveData || cores <= 2 || mem <= 1 ? 2 : cores <= 4 || mem <= 2 || Math.min(screen.width, screen.height) <= 500 ? 1 : 0; }
+  R.dataset.quality = LEVELS[level];
+  const dprFor = () => (level === 0 ? Math.min(devicePixelRatio || 1, 1.5) : 1);
+  const banned = [false, false, false];
+  let mOn = false, wStart = 0, wSum = 0, wWork = 0, wN = 0, wLen = 2000, firstWin = true, upDone = false;
+  const resetWin = (now: number) => { wStart = now; wSum = wWork = wN = 0; };
+  function setLevel(n: number) { level = n; R.dataset.quality = LEVELS[n]; lastDraw = 0; if (L) L.ts[1] = -1; // the windows move in or out of the city layer
+    if (L && dprFor() !== L.D) startBuild(); }
+  function evaluate(now: number) {
+    const n = wN, avg = wSum / Math.max(1, n), wk = wWork / Math.max(1, n); resetWin(now); wLen = 5000;
+    if (n < 10) return;
+    if (level < 2) {
+      if (avg > 22) { for (let l = level; l < (firstWin && avg > 40 ? 2 : level + 1); l++) banned[l] = true; setLevel(firstWin && avg > 40 ? 2 : level + 1); wLen = 2000; }
+      else if (!upDone && level > 0 && !banned[level - 1] && (avg < 14 || (avg < 18.5 && wk < 4))) { upDone = true; setLevel(level - 1); wLen = 2000; }
+    } else if (!upDone && !banned[1] && wk < 4) { upDone = true; setLevel(1); wLen = 2000; } // in low the cap sets the interval, so the work time is what counts
+    firstWin = false;
+  }
+
+  /* build: sprites at once, the heavy layers in small chunks. Old layers keep showing until the new set is whole. */
+  function newRig(): Rig {
+    const W = cv!.clientWidth, H = cv!.clientHeight, D = dprFor(), S = clamp(H / 820, 0.62, 1.5) * (W < 700 ? 0.8 : 1), sr = (W < 700 ? 80 : 118) * S;
+    return { W, H, D, S, T: 1700 * S, sil: [null, null, null], tin: [null, null, null], wins: [], jeep: null,
+      sun: radial(Math.ceil(2 * sr * D), [[0, '#FFEDBC'], [1, '#FFBE5C']], true), glow: radial(192, [[0, 'rgba(255,190,110,.5)'], [0.1765, 'rgba(255,190,110,.5)'], [1, 'rgba(255,190,110,0)']], false),
+      moon: radial(Math.ceil(60 * S * D), [[0, '#FFF3DC'], [1, '#FFF3DC']], true), lamp: radial(Math.ceil(168 * S * D), [[0, 'rgba(255,200,120,.38)'], [1, 'rgba(255,190,110,0)']], false), beam: beam(S * D),
+      tp: [null, null, null], ts: [-1, -1, -1], done: false, back: null, bp: null, bt: -1 };
+  }
+  const tintStep = () => { const q = level === 2 ? 4 : 1; return Math.min(STEPS - 1, Math.round((time * (STEPS - 1)) / q) * q); };
+  function tint(s: Rig, k: number) {
+    const from = s.sil[k]!, to = s.tin[k]!, ti = tintStep(), t = to.getContext('2d')!;
+    t.globalCompositeOperation = 'copy'; t.drawImage(from, 0, 0); t.globalCompositeOperation = 'source-in';
+    t.fillStyle = k === 0 ? P.far[ti] : k === 1 ? P.near[ti] : P.silh[ti]; t.fillRect(0, 0, to.width, to.height); s.tp[k] = P; s.ts[k] = ti;
+    if (k === 1 && level === 2 && s.wins.length) { // low: bake the lit windows in, so the city is one layer and not four
+      t.globalCompositeOperation = 'source-over'; for (let i = 0; i < 3; i++) { t.globalAlpha = clamp(P.win[ti] * 3 - i); if (t.globalAlpha > 0.01) t.drawImage(s.wins[i], 0, 0); } t.globalAlpha = 1; }
+  }
+  // Low: copy sky and sea at 1:1 from a ready picture. Stretching them every frame is what slows a machine without graphics acceleration.
+  function backdrop(s: Rig, ti: number, hz: number, roadY: number) {
+    if (!s.back) s.back = sheet(s.W * s.D, s.H * s.D);
+    if (s.bp !== P || s.bt !== ti) { const t = s.back.getContext('2d', { alpha: false })!; t.setTransform(s.D, 0, 0, s.D, 0, 0); t.drawImage(P.atlas, ti, 0, 1, SKY_H, 0, 0, s.W, hz + 1); t.drawImage(P.atlas, ti, SKY_H, 1, SEA_H, 0, hz, s.W, roadY - hz + 2); s.bp = P; s.bt = ti; }
+    c.drawImage(s.back, 0, 0, s.W, s.H);
+  }
+  function* gen(s: Rig) {
+    const { D: q, S } = s, TW = s.T, U = 1700;
+    const mk = (hh: number) => { const cc = sheet(TW * q, hh * q), x = cc.getContext('2d')!; x.scale(q * S, q * S); x.fillStyle = x.strokeStyle = '#fff'; return [cc, x] as const; };
+    const r = rng(42);
+    { const [cc, x] = mk(260 * S); for (let p = 0, i = 0; p < U; ) { const bw = 34 + r() * 44, bh = 40 + r() * 100 + 90 * Math.exp(-(((p - 500) / 260) ** 2)); x.fillRect(p, 260 - bh, Math.min(bw, U - p) + 1, bh); p += bw; if (++i % 8 === 0) yield; }
+      s.sil[0] = cc; s.tin[0] = sheet(cc.width, cc.height); tint(s, 0); yield; }
+    { const [cc, x] = mk(300 * S); s.wins = [0, 1, 2].map(() => sheet(TW * q, 300 * S * q)); const wx = s.wins.map((v) => { const z = v.getContext('2d')!; z.scale(q * S, q * S); z.fillStyle = '#FFD27A'; return z; });
+      for (let p = 0, i = 0; p < U; ) { const bw = Math.min(44 + r() * 48, U - p), bh = 34 + r() * 60 + 130 * Math.exp(-(((p - 330) / 220) ** 2)) + 110 * Math.exp(-(((p - 1280) / 190) ** 2)), top = 300 - bh;
         x.fillRect(p, top, bw + 1, bh); if (bh > 120 && r() < 0.6) x.fillRect(p + bw / 2 - 1.5, top - 30, 3, 30); else if (r() < 0.4) x.fillRect(p + bw * 0.2, top - 10, bw * 0.6, 10);
         for (let yy = top + 9; yy < 290; yy += 13) for (let xx = p + 8; xx < p + bw - 9; xx += 11) if (r() < 0.45) wx[Math.floor(r() * 3)].fillRect(xx, yy, 5, 6);
-        p += bw + (r() < 0.4 ? 7 : 0); } nearM = c; }
-    { const [c, x] = mk(760 * S); palm(x, 470, 760, 470, -44, 1.45, 5); palm(x, 640, 760, 600, 40, 1.7, 11); palm(x, 1290, 760, 530, 30, 1.6, 23);
-      for (const l of lampsAt) { const p = l * U; x.fillRect(p - 2.5, 560, 5, 200); x.beginPath(); x.roundRect(p - 2.5, 556, 44, 5, 3); x.fill(); x.fillRect(p + 24, 558, 20, 6); } sideM = c; }
-    farC = sheet(farM.width, farM.height); nearC = sheet(nearM.width, nearM.height); sideC = sheet(sideM.width, sideM.height); jeep = drawJeepney(S * D * 0.6); tintKey = '';
+        p += bw + (r() < 0.4 ? 7 : 0); if (++i % 3 === 0) yield; }
+      s.sil[1] = cc; s.tin[1] = sheet(cc.width, cc.height); tint(s, 1); yield; }
+    { const [cc, x] = mk(760 * S); palm(x, 470, 760, 470, -44, 1.45, 5); yield; palm(x, 640, 760, 600, 40, 1.7, 11); yield; palm(x, 1290, 760, 530, 30, 1.6, 23); yield;
+      for (const l of LAMPS) { const p = l * U; x.fillRect(p - 2.5, 560, 5, 200); x.beginPath(); rr(x, p - 2.5, 556, 44, 5, 3); x.fill(); x.fillRect(p + 24, 558, 20, 6); }
+      s.sil[2] = cc; s.tin[2] = sheet(cc.width, cc.height); tint(s, 2); yield; }
+    s.jeep = drawJeepney(S * q * 0.6); yield;
   }
-  const tint = (from: HTMLCanvasElement, to: HTMLCanvasElement, col: string) => { const c = to.getContext('2d')!; c.globalCompositeOperation = 'copy'; c.drawImage(from, 0, 0); c.globalCompositeOperation = 'source-in'; c.fillStyle = col; c.fillRect(0, 0, to.width, to.height); };
-  const strip = (im: HTMLCanvasElement, off: number, bottom: number) => { const h = im.height / D; for (let x = -(((off % T) + T) % T); x < W; x += T) g!.drawImage(im, x, bottom - h, T, h); };
+  function startBuild() {
+    const id = ++buildId, nl = newRig(); building = true;
+    const apply = () => { L = nl; cv!.width = nl.W * nl.D; cv!.height = nl.H * nl.D; };
+    if (!L) apply();
+    const it = gen(nl);
+    const step = () => {
+      if (id !== buildId) return; const t0 = performance.now(); let r = it.next();
+      while (!r.done && performance.now() - t0 < 8) r = it.next();
+      if (!r.done) { setTimeout(step, 0); return; }
+      nl.done = true; building = false; if (L !== nl) { apply(); if (!paused && !document.hidden) draw(performance.now(), 0.016); } queue();
+    };
+    step();
+  }
+  let rt = 0;
+  addEventListener('resize', () => { clearTimeout(rt); rt = window.setTimeout(() => { const w = cv!.clientWidth, h = cv!.clientHeight; if (!L || w !== L.W || Math.abs(h - L.H) >= 4 || dprFor() !== L.D) startBuild(); }, 150); });
 
   function target() {
+    if (fixedT !== null) return fixedT;
     const h = innerHeight; let t = 0;
-    if (drive) { const b = drive.getBoundingClientRect(); t = 0.6 * clamp(-b.top / Math.max(1, b.height - h)); if (b.top > 0) t = 0; }
+    if (road.p >= 0) t = 0.6 * clamp(road.p);
+    else if (drive) { const b = drive.getBoundingClientRect(); t = 0.6 * clamp(-b.top / Math.max(1, b.height - h)); if (b.top > 0) t = 0; }
     if (contact) { const b = contact.getBoundingClientRect(); t = Math.max(t, t + 0.4 * smooth((h * 1.1 - b.top) / (h * 1.1))); }
     return t;
   }
+  const strip = (s: Rig, im: HTMLCanvasElement, off: number, bottom: number) => { const h = im.height / s.D; for (let x = -(((off % s.T) + s.T) % s.T); x < s.W; x += s.T) {
+    if (level === 2 && s.D === 1) c.drawImage(im, Math.round(x), Math.round(bottom - h)); else c.drawImage(im, x, bottom - h, s.T, h); } }; // whole pixels need no smoothing
 
   function draw(now: number, dt: number) {
-    const still = calm(), p = at(R.dataset.theme ?? 'sunset', time), c = g!;
-    const key = [p.far, p.near, p.silh].join(); if (key !== tintKey) { tint(farM, farC, p.far); tint(nearM, nearC, p.near); tint(sideM, sideC, p.silh); tintKey = key; }
+    const s = L!, { W, H, D, S, T } = s, still = calm(), low = level === 2, mid = level === 1;
+    const nm = skyName || R.dataset.theme || 'sunset'; if (nm !== pn) { pn = nm; P = palFor(nm); }
+    for (let k = 0; k < 3; k++) if (s.sil[k] && (s.tp[k] !== P || s.ts[k] !== tintStep())) { tint(s, k); break; } // one layer a frame
+    const ti = tintStep(), silh = P.silh[ti];
+    const fi = clamp(time) * (STEPS - 1), i0 = fi | 0, i1 = Math.min(i0 + 1, STEPS - 1), f = fi - i0;
+    const stars = lerp(P.stars[i0], P.stars[i1], f), win = lerp(P.win[i0], P.win[i1], f), sunK = lerp(P.sun[i0], P.sun[i1], f);
+    const G = R.hasAttribute('data-gentle') ? 0.5 : 1;
     c.setTransform(D, 0, 0, D, 0, 0);
-    const hz = H * 0.71, road = H * 0.885, wx = drift + sy * 0.9;
-    const sk = c.createLinearGradient(0, 0, 0, H); p.sky.forEach((x, i) => sk.addColorStop(SKY_AT[i], x)); c.fillStyle = sk; c.fillRect(0, 0, W, hz + 1);
-    if (p.stars > 0.02) { c.fillStyle = '#fff'; for (const s of stars) { c.globalAlpha = p.stars * (still ? 0.8 : 0.55 + 0.45 * Math.sin(now / 900 + s.p)); c.fillRect(s.x * W + mx * 4, s.y * H, s.s, s.s); }
-      c.globalAlpha = clamp((p.stars - 0.45) * 1.8); c.fillStyle = '#FFF3DC'; c.beginPath(); c.arc(W * 0.8 + mx * 8, H * (0.42 - 0.22 * p.stars), 30 * S, 0, 7); c.fill(); c.globalAlpha = 1; }
-    const sx = W * (W < 700 ? 0.72 : 0.7) + mx * 10, sunY = H * p.sun + my * 5, sr = (W < 700 ? 80 : 118) * S;
-    c.save(); c.beginPath(); c.rect(0, 0, W, hz); c.clip();
-    const gl = c.createRadialGradient(sx, sunY, sr * 0.6, sx, sunY, sr * 3.4); gl.addColorStop(0, 'rgba(255,190,110,.5)'); gl.addColorStop(1, 'rgba(255,190,110,0)'); c.fillStyle = gl; c.fillRect(0, 0, W, hz);
-    const sg = c.createRadialGradient(sx, sunY, 0, sx, sunY, sr); sg.addColorStop(0, '#FFEDBC'); sg.addColorStop(1, '#FFBE5C'); c.fillStyle = sg; c.beginPath(); c.arc(sx, sunY, sr, 0, 7); c.fill(); c.restore();
+    const hz = H * 0.71, roadY = H * 0.885, wx = (drift + sy * 0.9 + rx) * G;
+    c.globalAlpha = 1; if (low) backdrop(s, ti, hz, roadY); else c.drawImage(P.atlas, i0, 0, 1, SKY_H, 0, 0, W, hz + 1);
+    if (f > 0.003 && !low) { c.globalAlpha = f; c.drawImage(P.atlas, i1, 0, 1, SKY_H, 0, 0, W, hz + 1); c.globalAlpha = 1; }
+    if (stars > 0.02) {
+      c.fillStyle = '#fff'; const n = low || mid ? NS >> 1 : NS;
+      for (let i = 0; i < n; i++) { c.globalAlpha = stars * (still ? 0.8 : 0.55 + 0.45 * Math.sin(now / 900 + stp[i])); c.fillRect(stx[i] * W + mx * 4, sty[i] * H, sts[i], sts[i]); }
+      c.globalAlpha = clamp((stars - 0.45) * 1.8); c.drawImage(s.moon, W * 0.8 + mx * 8 - 30 * S, H * (0.42 - 0.22 * stars) - 30 * S, 60 * S, 60 * S); c.globalAlpha = 1;
+    }
+    const sx = W * (W < 700 ? 0.72 : 0.7) + mx * 10, sunY = H * sunK + my * 5, sr = (W < 700 ? 80 : 118) * S;
+    if (low) { c.save(); c.beginPath(); c.rect(0, 0, W, hz); c.clip(); c.drawImage(s.sun, Math.round(sx - sr), Math.round(sunY - sr), sr * 2, sr * 2); c.restore(); } else { c.drawImage(s.glow, sx - sr * 3.4, sunY - sr * 3.4, sr * 6.8, sr * 6.8); c.drawImage(s.sun, sx - sr, sunY - sr, sr * 2, sr * 2); }
     // gulls
-    if (!still && p.stars < 0.6) { c.strokeStyle = p.silh; c.lineWidth = 2 * S; c.lineCap = 'round'; c.globalAlpha = 1 - p.stars * 1.6 > 0 ? 1 - p.stars * 1.6 : 0;
-      for (let i = 0; i < 6; i++) { const bx = ((now * 0.028 + i * 37 + (i % 3) * 60) % (W + 400)) - 200, by = H * (0.2 + 0.035 * ((i * 7) % 5)) + Math.sin(now / 800 + i) * 8, f = Math.sin(now / 130 + i * 1.7) * 6 * S, w = 10 * S; c.beginPath(); c.moveTo(bx - w, by - f); c.quadraticCurveTo(bx - w * 0.4, by - 3 * S, bx, by); c.quadraticCurveTo(bx + w * 0.4, by - 3 * S, bx + w, by - f); c.stroke(); } c.globalAlpha = 1; }
-    strip(farC, wx * 0.05 + mx * 6, hz + 1); strip(nearC, wx * 0.11 + mx * 12, hz + 1);
-    wins.forEach((im, i) => { c.globalAlpha = clamp(p.win * 3 - i); if (c.globalAlpha > 0.01) strip(im, wx * 0.11 + mx * 12, hz + 1); }); c.globalAlpha = 1;
+    if (!still && !low && stars < 0.6) { c.strokeStyle = silh; c.lineWidth = 2 * S; c.lineCap = 'round'; c.globalAlpha = 1 - stars * 1.6 > 0 ? 1 - stars * 1.6 : 0;
+      for (let i = 0; i < 6; i++) { const bx = ((now * 0.028 + i * 37 + (i % 3) * 60) % (W + 400)) - 200, by = H * (0.2 + 0.035 * ((i * 7) % 5)) + Math.sin(now / 800 + i) * 8, fl = Math.sin(now / 130 + i * 1.7) * 6 * S, w = 10 * S; c.beginPath(); c.moveTo(bx - w, by - fl); c.quadraticCurveTo(bx - w * 0.4, by - 3 * S, bx, by); c.quadraticCurveTo(bx + w * 0.4, by - 3 * S, bx + w, by - fl); c.stroke(); } c.globalAlpha = 1; }
+    if (s.tin[0]) strip(s, s.tin[0], wx * 0.05 + mx * 6, hz + 1);
+    if (s.tin[1]) { strip(s, s.tin[1], wx * 0.11 + mx * 12, hz + 1);
+      if (!low) for (let i = 0; i < 3; i++) { c.globalAlpha = clamp(win * 3 - i); if (c.globalAlpha > 0.01) strip(s, s.wins[i], wx * 0.11 + mx * 12, hz + 1); } c.globalAlpha = 1; }
     // bay
-    const se = c.createLinearGradient(0, hz, 0, road); se.addColorStop(0, p.sea[0]); se.addColorStop(1, p.sea[1]); c.fillStyle = se; c.fillRect(0, hz, W, road - hz + 2);
-    const n = 12, gx = p.stars > 0.6 ? W * 0.8 + mx * 8 : sx; c.fillStyle = p.stars > 0.6 ? '#FFE9C4' : '#FFDC9E';
-    for (let i = 0; i < n; i++) { const y = hz + 6 + (i / n) * (road - hz - 14), w = (34 + i * 9) * S * (still ? 0.9 : 0.75 + 0.3 * Math.sin(now / 520 + i * 1.3)); c.globalAlpha = 0.7 - i * 0.035; c.fillRect(gx - w + (still ? 0 : Math.sin(now / 900 + i) * 8), y, w * 2, 2.4 * S); } c.globalAlpha = 1;
-    if (p.win > 0.4) { c.fillStyle = '#FFD27A'; for (let i = 0; i < 26; i++) { const x = (((i * 173 - wx * 0.11) % W) + W) % W; c.globalAlpha = 0.28 * p.win * (still ? 0.8 : 0.6 + 0.4 * Math.sin(now / 600 + i)); c.fillRect(x, hz + 5, 2, (10 + ((i * 13) % 34)) * S); } c.globalAlpha = 1; }
-    { const bx = W * 1.15 - ((wx * 0.16 + (still ? 0 : now * 0.004)) % (W * 1.4)), by = hz + 26 * S + (still ? 0 : Math.sin(now / 1100) * 2.5); c.strokeStyle = c.fillStyle = p.silh; c.lineWidth = 2 * S; // bangka
+    if (!low) c.drawImage(P.atlas, i0, SKY_H, 1, SEA_H, 0, hz, W, roadY - hz + 2);
+    if (f > 0.003 && !low) { c.globalAlpha = f; c.drawImage(P.atlas, i1, SKY_H, 1, SEA_H, 0, hz, W, roadY - hz + 2); c.globalAlpha = 1; }
+    const n = mid || low ? 6 : 12, gx = stars > 0.6 ? W * 0.8 + mx * 8 : sx; c.fillStyle = stars > 0.6 ? '#FFE9C4' : '#FFDC9E';
+    for (let i = 0; i < n; i++) { const k = i * (12 / n), y = hz + 6 + (k / 12) * (roadY - hz - 14), w = (34 + k * 9) * S * (still ? 0.9 : 0.75 + 0.3 * Math.sin(now / 520 + k * 1.3)); c.globalAlpha = 0.7 - k * 0.035; c.fillRect(gx - w + (still ? 0 : Math.sin(now / 900 + k) * 8), y, w * 2, (n < 12 ? 4 : 2.4) * S); } c.globalAlpha = 1;
+    if (win > 0.4 && !low) { c.fillStyle = '#FFD27A'; for (let i = 0; i < 26; i++) { const x = (((i * 173 - wx * 0.11) % W) + W) % W; c.globalAlpha = 0.28 * win * (still ? 0.8 : 0.6 + 0.4 * Math.sin(now / 600 + i)); c.fillRect(x, hz + 5, 2, (10 + ((i * 13) % 34)) * S); } c.globalAlpha = 1; }
+    if (!low) { const bx = W * 1.15 - ((wx * 0.16 + (still ? 0 : now * 0.004)) % (W * 1.4)), by = hz + 26 * S + (still ? 0 : Math.sin(now / 1100) * 2.5); c.strokeStyle = c.fillStyle = silh; c.lineWidth = 2 * S; // bangka
       c.beginPath(); c.moveTo(bx - 46 * S, by - 5 * S); c.quadraticCurveTo(bx, by + 13 * S, bx + 50 * S, by - 8 * S); c.lineTo(bx + 34 * S, by + 3 * S); c.lineTo(bx - 34 * S, by + 3 * S); c.fill(); c.beginPath(); c.moveTo(bx - 30 * S, by + 8 * S); c.lineTo(bx + 34 * S, by + 8 * S); c.moveTo(bx, by); c.lineTo(bx, by - 42 * S); c.stroke(); c.globalAlpha = 0.85; c.beginPath(); c.moveTo(bx + 2, by - 42 * S); c.lineTo(bx + 30 * S, by - 8 * S); c.lineTo(bx + 2, by - 8 * S); c.fill(); c.globalAlpha = 1; }
-    sparks = sparks.filter((s) => (s.l -= dt) > 0); if (sparks.length) { c.globalCompositeOperation = 'lighter'; for (const s of sparks) { s.x += s.vx * dt; s.y += s.vy * dt; s.vy += 90 * dt; s.vx *= 0.985; c.globalAlpha = clamp(s.l); c.fillStyle = s.c; c.beginPath(); c.arc(s.x, s.y, 2.4, 0, 7); c.fill(); } c.globalCompositeOperation = 'source-over'; c.globalAlpha = 1; }
+    if (nSpark) { c.globalCompositeOperation = 'lighter'; nSpark = 0;
+      for (let i = 0; i < MAXS; i++) { if ((spl[i] -= dt) <= 0) continue; nSpark++; spx[i] += svx[i] * dt; spy[i] += svy[i] * dt; svy[i] += 90 * dt; svx[i] *= 0.985; c.globalAlpha = clamp(spl[i]); c.fillStyle = SPARK_COL[spc[i]]; c.beginPath(); c.arc(spx[i], spy[i], 2.4, 0, 7); c.fill(); }
+      c.globalCompositeOperation = 'source-over'; c.globalAlpha = 1; }
     // boulevard
-    strip(sideC, wx + mx * 18, road + 2); c.fillStyle = p.silh; c.fillRect(0, road - 9 * S, W, 5 * S); for (let x = -((wx % (64 * S)) + 64 * S); x < W; x += 64 * S) c.fillRect(x, road - 8 * S, 7 * S, 12 * S); c.fillRect(0, road, W, H - road);
-    if (p.win > 0.3) { c.globalCompositeOperation = 'lighter'; for (let b = -(((wx + mx * 18) % T) + T) % T; b < W; b += T) for (const l of lampsAt) { const x = b + (l * 1700 + 34) * S, y = road - 196 * S; if (x < -200 || x > W + 200) continue; const z = c.createRadialGradient(x, y, 0, x, y, 84 * S); z.addColorStop(0, `rgba(255,200,120,${0.38 * p.win})`); z.addColorStop(1, 'rgba(255,190,110,0)'); c.fillStyle = z; c.fillRect(x - 120 * S, y - 120 * S, 240 * S, 240 * S); } c.globalCompositeOperation = 'source-over'; }
-    c.fillStyle = 'rgba(255,214,140,.5)'; const ry = road + (H - road) * 0.72; for (let x = -((wx * 1.05) % (90 * S)) - 90 * S; x < W; x += 90 * S) c.fillRect(x, ry, 44 * S, 3 * S);
-    const jw = 270 * S, jh = 112 * S, park = W < 700 ? W * 0.1 : lerp(W * 0.5, W * 0.12, smooth(sy / (H * 0.8))), jx = lerp(-jw * 1.3, park, 1 - (1 - entered) ** 3) + clamp(vy * 0.02, -30, 60), jy = road + (H - road) * 0.5 - jh + (still ? 0 : Math.sin(wx / 23) * 1.2);
-    if (p.win > 0.3) { const lx = jx + 254 * S, ly = jy + 57 * S, b = c.createLinearGradient(lx, 0, lx + 340 * S, 0); b.addColorStop(0, `rgba(255,236,180,${0.5 * p.win})`); b.addColorStop(1, 'rgba(255,236,180,0)'); c.fillStyle = b; c.beginPath(); c.moveTo(lx, ly - 3); c.lineTo(lx + 340 * S, ly - 22 * S); c.lineTo(lx + 340 * S, ly + 60 * S); c.lineTo(lx, ly + 4); c.fill(); }
-    c.drawImage(jeep, jx, jy, jw, jh);
-    for (const x of [58, 222]) { c.save(); c.translate(jx + x * S, jy + 92 * S); c.rotate(wx / (15 * S)); c.fillStyle = '#05020A'; c.beginPath(); c.arc(0, 0, 15 * S, 0, 7); c.fill(); c.fillStyle = '#D6DDEC'; c.beginPath(); c.arc(0, 0, 8 * S, 0, 7); c.fill(); c.fillStyle = '#6B1D7C'; for (let i = 0; i < 5; i++) { c.rotate((Math.PI * 2) / 5); c.fillRect(-1.3 * S, 2 * S, 2.6 * S, 5 * S); } c.restore(); }
+    if (s.tin[2]) strip(s, s.tin[2], wx + mx * 18, roadY + 2);
+    c.fillStyle = silh; c.fillRect(0, roadY - 9 * S, W, 5 * S); for (let x = -((wx % (64 * S)) + 64 * S); x < W; x += 64 * S) c.fillRect(x, roadY - 8 * S, 7 * S, 12 * S); c.fillRect(0, roadY, W, H - roadY);
+    if (win > 0.3 && !low && s.tin[2]) { c.globalCompositeOperation = 'lighter'; c.globalAlpha = win; const ls = 84 * S;
+      for (let b = -(((wx + mx * 18) % T) + T) % T; b < W; b += T) for (let i = 0; i < 3; i++) { const x = b + (LAMPS[i] * 1700 + 34) * S, y = roadY - 196 * S; if (x < -200 || x > W + 200) continue; c.drawImage(s.lamp, x - ls, y - ls, ls * 2, ls * 2); }
+      c.globalCompositeOperation = 'source-over'; c.globalAlpha = 1; }
+    c.fillStyle = 'rgba(255,214,140,.5)'; const ry = roadY + (H - roadY) * 0.72; for (let x = -((wx * 1.05) % (90 * S)) - 90 * S; x < W; x += 90 * S) c.fillRect(x, ry, 44 * S, 3 * S);
+    if (!s.jeep) return;
+    const jw = 270 * S, jh = 112 * S, park = W < 700 ? W * 0.1 : lerp(W * 0.5, W * 0.12, smooth(sy / (H * 0.8))), jx = lerp(-jw * 1.3, park, 1 - (1 - entered) ** 3) + clamp(vy * 0.02, -30, 60), jy = roadY + (H - roadY) * 0.5 - jh + (still ? 0 : Math.sin(wx / 23) * 1.2);
+    jX = jx; jY = jy; jW = jw; jH = jh;
+    const env = flashT > 0 ? Math.sin(Math.PI * (1 - flashT / 0.35)) : 0, bm = Math.max(win > 0.3 ? win : 0, env);
+    if (bm > 0) { const lx = jx + 254 * S, ly = jy + 57 * S;
+      if (low) { c.globalAlpha = 0.2 * bm; c.fillStyle = '#FFECB4'; c.beginPath(); c.moveTo(lx, ly - 3); c.lineTo(lx + 340 * S, ly - 22 * S); c.lineTo(lx + 340 * S, ly + 60 * S); c.lineTo(lx, ly + 4); c.fill(); }
+      else { c.globalAlpha = bm; c.drawImage(s.beam, lx, ly - 22 * S, 340 * S, 82 * S); } c.globalAlpha = 1; }
+    c.drawImage(s.jeep, jx, jy, jw, jh);
+    for (let i = 0; i < 2; i++) { c.save(); c.translate(jx + (i ? 222 : 58) * S, jy + 92 * S); c.rotate(wx / (15 * S)); c.fillStyle = '#05020A'; c.beginPath(); c.arc(0, 0, 15 * S, 0, 7); c.fill(); c.fillStyle = '#D6DDEC'; c.beginPath(); c.arc(0, 0, 8 * S, 0, 7); c.fill(); c.fillStyle = '#6B1D7C'; for (let k = 0; k < 5; k++) { c.rotate((Math.PI * 2) / 5); c.fillRect(-1.3 * S, 2 * S, 2.6 * S, 5 * S); } c.restore(); }
   }
 
   function frame(now: number) {
-    raf = 0; const dt = Math.min(0.05, (now - last) / 1000 || 0.016); last = now; build();
-    if (calm()) { sy = scrollY * 0.15; time = target(); entered = 1; draw(0, dt); if (sparks.length) queue(); return; }
-    const before = sy; sy += (scrollY - sy) * Math.min(1, dt * 7); vy += ((sy - before) / dt - vy) * 0.1; drift += dt * 46; time += (target() - time) * Math.min(1, dt * 3.2);
-    mx += (tmx - mx) * 0.05; my += (tmy - my) * 0.05; entered = Math.min(1, entered + dt / 2.2); draw(now, dt); queue();
+    raf = 0; if (!L || paused || document.hidden) return;
+    const still = calm();
+    if (level === 2 && !still && now - lastDraw < 28) { queue(); return; } // 30 frames a second
+    const iv = last && !still ? now - (level === 2 ? lastDraw : last) : 0, dt = Math.min(0.05, (now - last) / 1000 || 0.016); last = now; lastDraw = now;
+    const t0 = performance.now(), gent = R.hasAttribute('data-gentle');
+    if (flashT > 0) flashT = Math.max(0, flashT - dt);
+    if (still) { sy = scrollY * 0.15; rx = road.x; time = target(); entered = 1; last = 0; draw(0, dt); }
+    else {
+      const before = sy; sy += (scrollY - sy) * Math.min(1, dt * 7); rx += (road.x - rx) * Math.min(1, dt * 7); vy += ((sy - before) / dt - vy) * 0.1; drift += dt * 46; time += (target() - time) * Math.min(1, dt * 3.2);
+      mx += ((gent ? 0 : tmx) - mx) * 0.05; my += ((gent ? 0 : tmy) - my) * 0.05; if (go) entered = Math.min(1, entered + dt / 2.2); draw(now, dt);
+    }
+    if (!fired && L.done) { fired = true; document.dispatchEvent(new Event('world:ready')); }
+    if (mOn && !pin_ && !still) {
+      if (building || !iv || iv > 1000) resetWin(now); else { wSum += iv; wWork += performance.now() - t0; wN++; if (now - wStart >= wLen) evaluate(now); }
+    }
+    if (!still || nSpark || flashT > 0) queue();
   }
-  const queue = () => { if (!raf && !document.hidden) raf = requestAnimationFrame(frame); };
-  addEventListener('scroll', queue, { passive: true }); addEventListener('resize', queue); document.addEventListener('visibilitychange', queue); document.addEventListener('world:redraw', queue);
-  addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse') { tmx = e.clientX / innerWidth - 0.5; tmy = e.clientY / innerHeight - 0.5; } }, { passive: true });
-  const burst = (x: number, y: number) => { if (calm()) return; const cs = ['#FF4F8B', '#FFB04A', '#2FD9C8', '#FFF3E6']; const col = cs[Math.floor(Math.random() * 4)]; for (let i = 0; i < 64; i++) { const a = Math.random() * 6.3, v = 60 + Math.random() * 190; sparks.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, l: 0.9 + Math.random() * 0.8, c: i % 3 ? col : '#FFF3E6' }); } queue(); };
-  document.addEventListener('world:party', () => { for (let i = 0; i < 7; i++) setTimeout(() => burst(W * (0.15 + Math.random() * 0.7), H * (0.12 + Math.random() * 0.3)), i * 260); });
-  addEventListener('click', (e) => { const t = e.target as Element; if (!t.closest('a,button,input,select,textarea,label,.panel,.card,summary,li,dialog') && e.clientY < H * 0.7) burst(e.clientX, e.clientY); });
-  document.fonts?.ready.then(() => { if (W) jeep = drawJeepney(S * D * 0.6); queue(); });
-  queue();
+  const pin_ = pin >= 0;
+  const queue = () => { if (!raf && !document.hidden && !paused) raf = requestAnimationFrame(frame); };
+  wake = queue;
+  addEventListener('scroll', queue, { passive: true }); document.addEventListener('world:redraw', queue);
+  document.addEventListener('visibilitychange', () => { last = 0; resetWin(performance.now()); queue(); });
+  document.addEventListener('world:pause', () => { paused = true; });
+  document.addEventListener('world:resume', () => { paused = false; last = 0; resetWin(performance.now()); queue(); });
+  addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse' && !R.hasAttribute('data-gentle')) { tmx = e.clientX / innerWidth - 0.5; tmy = e.clientY / innerHeight - 0.5; } }, { passive: true });
+  const burst = (x: number, y: number) => {
+    if (calm() || R.hasAttribute('data-gentle')) return; const col = Math.floor(Math.random() * 3); let k = 0;
+    for (let i = 0; i < MAXS && k < 64; i++) { if (spl[i] > 0) continue; const a = Math.random() * 6.3, v = 60 + Math.random() * 190; spx[i] = x; spy[i] = y; svx[i] = Math.cos(a) * v; svy[i] = Math.sin(a) * v; spl[i] = 0.9 + Math.random() * 0.8; spc[i] = k % 3 ? col : 3; k++; nSpark++; }
+    queue();
+  };
+  document.addEventListener('world:party', () => { for (let i = 0; i < 7; i++) setTimeout(() => burst((L?.W ?? 800) * (0.15 + Math.random() * 0.7), (L?.H ?? 600) * (0.12 + Math.random() * 0.3)), i * 260); });
+  addEventListener('click', (e) => { const t = e.target as Element; if (!t.closest('a,button,input,select,textarea,label,.panel,.card,summary,li,dialog') && L && e.clientY < L.H * 0.7) burst(e.clientX, e.clientY); });
+  document.fonts?.ready.then(() => { if (L?.jeep) L.jeep = drawJeepney(L.S * L.D * 0.6); queue(); });
+
+  // The hero and the measuring wait for the loading screen to leave.
+  const start = () => { go = true; mOn = true; resetWin(performance.now()); queue(); };
+  if (!$('#intro') || R.classList.contains('go')) start(); else document.addEventListener('intro:done', start, { once: true });
+  startBuild(); queue();
 }

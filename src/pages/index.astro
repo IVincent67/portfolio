@@ -10,13 +10,13 @@ import Game from '../components/Game.astro';
 import About from '../components/About.astro';
 import Contact from '../components/Contact.astro';
 import Footer from '../components/Footer.astro';
-import { inlineSvg } from '../lib/svg';
+import Intro from '../components/Intro.astro';
 ---
 <Base>
   <PersonLd slot="head" />
   <a class="skip" href="#main">Skip to content</a>
   <canvas id="world" aria-hidden="true"></canvas>
-  <div class="intro" aria-hidden="true"><i></i><Fragment set:html={inlineSvg('iv-mono.svg', 'iv')} /></div>
+  <Intro />
   <Header />
   <main id="main"><Hero /><Drive /><Stats /><Skills /><Game /><About /><Contact /></main>
   <Footer />
