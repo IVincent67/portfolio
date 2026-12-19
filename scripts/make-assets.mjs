@@ -1,24 +1,12 @@
-// Renders the share image and PNG icons from the built site and the logo SVGs. Run with the preview server up.
+// Builds the downloadable CV and the share image from the real pages. Run after `npm run build`, then build again.
 import { chromium } from 'playwright';
-import { readFileSync } from 'node:fs';
-
-const base = process.argv[2] ?? 'http://localhost:4321';
-const b = await chromium.launch();
-const shot = async (w, h, url, out, setup) => {
-  const p = await b.newPage({ viewport: { width: w, height: h } });
-  await p.goto(url);
-  if (setup) await setup(p);
-  await p.evaluate(() => document.fonts.ready);
-  await p.waitForTimeout(1500);
-  await p.screenshot({ path: out });
-  await p.close();
-};
-await shot(1200, 630, base + '/', 'public/share.png', (p) => p.addStyleTag({ content: 'header .btn,header nav,.tog,.skip{display:none!important}.hero{padding-bottom:0!important}.hero .row{display:none}' }));
-const svg = readFileSync('public/iv-mark.svg', 'utf8');
-for (const [size, out] of [[512, 'public/iv-mark-512.png'], [180, 'public/apple-touch-icon.png']]) {
-  const p = await b.newPage({ viewport: { width: size, height: size } });
-  await p.setContent(`<body style="margin:0">${svg.replace('<svg ', `<svg width="${size}" height="${size}" `)}</body>`);
-  await p.screenshot({ path: out });
-  await p.close();
-}
-await b.close();
+import { serve } from './serve.mjs';
+const { url, close } = await serve();
+const b = await chromium.launch({ executablePath: process.env.CHROME_PATH || undefined });
+const p = await b.newPage();
+await p.goto(url + '/cv/'); await p.evaluate(() => document.fonts.ready);
+await p.pdf({ path: 'public/Ian-Vincent-Geyrozaga-CV.pdf', preferCSSPageSize: true, printBackground: true });
+const s = await b.newPage({ viewport: { width: 1200, height: 630 } });
+await s.goto(url + '/'); await s.addStyleTag({ content: '.top{display:none!important}.hero{padding-top:2rem!important}' }); await s.waitForTimeout(4500);
+await s.screenshot({ path: 'public/share.png' });
+await b.close(); close(); console.log('CV PDF and share image written');

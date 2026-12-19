@@ -1,0 +1,19 @@
+---
+import { gameSteps } from '../data/profile';
+const start = [2, 4, 0, 3, 1];
+---
+<section class="wrap panel game" id="try" aria-labelledby="try-h">
+  <div>
+    <h2 id="try-h" class="rv">Try his job for a minute</h2>
+    <p class="rv">Ian turns scattered steps into one standard procedure. These five are out of order. Drag them, or use the arrows, until the procedure works.</p>
+    <p class="score" id="score" aria-live="polite">The clock starts on your first move.</p>
+    <div class="row"><button class="btn" id="check" type="button">Check the order</button><button class="chip" id="shuffle" type="button">Shuffle</button></div>
+    <p class="fine">A made-up office task, not a client document.</p>
+  </div>
+  <ol id="steps">
+    {start.map((n) => (
+      <li data-n={n}><span class="grip" aria-hidden="true"></span><span class="tx">{gameSteps[n]}</span>
+        <span class="mv"><button type="button" data-d="-1" aria-label={`Move up: ${gameSteps[n]}`}>↑</button><button type="button" data-d="1" aria-label={`Move down: ${gameSteps[n]}`}>↓</button></span></li>
+    ))}
+  </ol>
+</section>

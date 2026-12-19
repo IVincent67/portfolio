@@ -1,34 +1,40 @@
 ---
 import '@fontsource-variable/anybody/standard.css';
 import '@fontsource-variable/atkinson-hyperlegible-next';
-import '../styles/tokens.css';
 import '../styles/base.css';
 import { profile } from '../data/profile';
-interface Props { title?: string; description?: string; }
-const { title = `${profile.brand} | ${profile.name}`, description = `${profile.role}. ${profile.intro}` } = Astro.props;
+interface Props { title?: string; description?: string }
+const { title = `${profile.brand} | ${profile.name}`, description = `${profile.name}, ${profile.role}. ${profile.intro}` } = Astro.props;
 ---
 <!doctype html>
-<html lang="en" data-theme="sunset">
+<html lang="en" data-theme="sunset" data-motion="full">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <title>{title}</title>
     <meta name="description" content={description} />
+    <meta name="theme-color" content="#190A2E" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-    <script is:inline>
-      document.documentElement.classList.add('js');
-      try { var t = localStorage.getItem('theme'); if (t === 'day' || t === 'sunset') document.documentElement.dataset.theme = t; } catch (e) {}
-    </script>
+    <link rel="canonical" href={new URL(Astro.url.pathname, Astro.site).href} />
     <meta property="og:type" content="website" />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:image" content={new URL('/share.png', Astro.site).href} />
     <meta name="twitter:card" content="summary_large_image" />
-    <link rel="canonical" href={new URL(Astro.url.pathname, Astro.site).href} />
+    <script is:inline>
+      (function () {
+        var R = document.documentElement, get = function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } };
+        R.classList.add('js');
+        if (get('theme') === 'day') R.dataset.theme = 'day';
+        // The visitor's own choice wins. Without one, follow the device setting.
+        var m = get('motion'), sys = matchMedia('(prefers-reduced-motion: reduce)').matches;
+        R.dataset.motion = m === 'full' || m === 'calm' ? m : sys ? 'calm' : 'full';
+        if (sys && !m) R.dataset.ask = 'motion';
+        try { if (sessionStorage.getItem('seen')) R.dataset.seen = '1'; sessionStorage.setItem('seen', '1'); } catch (e) {}
+      })();
+    </script>
     <slot name="head" />
   </head>
-  <body>
-    <slot />
-  </body>
+  <body><slot /></body>
 </html>

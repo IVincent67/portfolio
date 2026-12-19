@@ -1,86 +1,58 @@
-// The only source of facts on the site. Every claim comes from Ian's CV.
+// The only source of facts on the site. Every line comes from Ian's CV.
 // Left out on purpose: phone, email, street address, references and their numbers.
 export const profile = {
   name: 'Ian Vincent Geyrozaga',
-  // Trade name. 'IV' is the logo, 'IVincent' is the written name. Not a registered trademark, so no ™ or ®.
   brand: 'IVincent',
   brandShort: 'IV',
-  // Ian has not confirmed the VA direction yet. Change this one line if he prefers another title.
-  role: 'Virtual assistant for insurance and back-office teams',
-  headline: 'Hand me the messy process. I’ll write the clean one.',
-  intro:
-    'I have worked in BPO operations since 2018 as an agent, trainer, team lead and analyst. Now I turn scattered workflows into procedures a new hire can follow.',
+  role: 'Analyst / Onboarding Specialist',
+  intro: 'In BPO since 2018: agent, trainer, assistant team leader, team lead and now analyst.',
+  objective:
+    'To enhance my professional skills, capabilities and knowledge in an organization that recognizes the value of hard work and trusts me with responsibilities and challenges.',
   location: 'Rizal, Philippines',
   timeZone: 'Asia/Manila',
   languages: ['English', 'Filipino'],
   linkedin: 'https://www.linkedin.com/in/ian-vincent-geyrozaga-87a347303',
 };
 
-// A made-up office task, labelled "Sample" on the page. Not a real client document.
-export const heroSample = {
-  label: 'Sample',
-  before:
-    'ok so when a new request comes in check the inbox first, also the form has to be complete?? if not email them back. then log it. oh and tell the team lead if it is urgent',
-  after: [
-    'Open the shared inbox and find the new request.',
-    'Check that every field on the form is filled in.',
-    'If a field is missing, reply and ask for it.',
-    'Log the complete request in the tracker.',
-    'If it is urgent, tell the team lead.',
-  ],
-};
+export interface Job { id: string; company: string; role: string; start: string; end: string | null; points: string[] }
 
-export const services = [
-  {
-    id: 'procedures',
-    title: 'Process documentation',
-    task: 'Write or clean up our procedures',
-    text: 'Rewrite loose instructions into one standard format, so the work is done the same way each time.',
-    proof: 'Converts client procedures into a standard format at ReSource Pro.',
-  },
-  {
-    id: 'insurance',
-    title: 'Insurance back office',
-    task: 'Support our insurance accounts',
-    text: 'Back-office support from someone who knows how personal and commercial insurance work.',
-    proof: 'Worked on auto, home and property accounts at Cognizant.',
-  },
-  {
-    id: 'training',
-    title: 'Onboarding and training',
-    task: 'Train or onboard new people',
-    text: 'Get new hires working to the procedure, then coach them where they get stuck.',
-    proof: 'Trained prospective team leads on the Sprint/T-Mobile account at Concentrix.',
-  },
-  {
-    id: 'data',
-    title: 'Data entry and quality checks',
-    task: 'Handle data entry and checking',
-    text: 'High-volume entry, record upkeep and audits of finished work.',
-    proof: 'Processed high-volume data entry at 99% accuracy at MicroSourcing.',
-  },
-  {
-    id: 'support',
-    title: 'Email and chat support',
-    task: 'Answer customers by email or chat',
-    text: 'Clear replies, proper follow-up and careful handling of complaints.',
-    proof: 'Started as a retention, email and chat agent at Sitel.',
-  },
+// Oldest first, so the drive ends at today. The CV page reverses it.
+export const jobs: Job[] = [
+  { id: 'sitel', company: 'Sitel', role: 'Retention / Email / Chat Agent', start: '2018-04', end: '2019-04',
+    points: ['Managed nationwide news distribution and answered reader feedback directly.', 'Built trust through clear, responsive support that helped retention and satisfaction.'] },
+  { id: 'concentrix', company: 'Concentrix', role: 'Subject Matter Expert / Assistant Team Leader / Trainer', start: '2019-06', end: '2022-08',
+    points: ['Led and mentored a team while making sure queries were resolved on the first call.', 'Trained prospective team leads for Sprint/T-Mobile and gave hands-on guidance.'] },
+  { id: 'cognizant', company: 'Cognizant', role: 'Senior Process Executive / Trainer', start: '2022-07', end: '2024-09',
+    points: ['Managed personal insurance accounts across auto, home and property.', 'Coached teams on customer trust, retention and service quality.'] },
+  { id: 'infosys', company: 'Infosys', role: 'Process Specialist / Contact Center Team Lead', start: '2024-12', end: '2025-05',
+    points: ['Managed daily operations, coached team members and monitored KPIs.', 'Checked process compliance, handled escalations and drove improvements.'] },
+  { id: 'microsourcing', company: 'MicroSourcing', role: 'Analyst', start: '2025-06', end: '2026-03',
+    points: ['Evaluated business processes to find inefficiencies. Trained and audited agents.', 'Processed high-volume data entries with 99% accuracy. Moved to ReSource Pro.'] },
+  { id: 'resourcepro', company: 'ReSource Pro', role: 'Analyst / Onboarding Specialist', start: '2026-03', end: null,
+    points: ['Analyzes existing workflows and converts them into standardized procedures.', 'Makes the transition smoother for new employees and accounts.'] },
 ];
 
-export const experience = [
-  { company: 'ReSource Pro', role: 'Analyst / Onboarding Specialist', start: '2026-03', end: null,
-    text: 'Reviews existing workflows and converts them into standardized procedures. Helps new employees and new accounts get started.' },
-  { company: 'MicroSourcing', role: 'Analyst', start: '2025-06', end: '2026-03',
-    text: 'Found inefficiencies in existing processes, trained and audited agents, and kept records current. Moved to ReSource Pro in March 2026.' },
-  { company: 'Infosys', role: 'Process Specialist / Contact Center Team Lead', start: '2024-12', end: '2025-05',
-    text: 'Ran daily operations, coached team members, tracked KPIs, checked compliance and handled escalations.' },
-  { company: 'Cognizant', role: 'Senior Process Executive / Trainer', start: '2022-07', end: '2024-09',
-    text: 'Worked on personal insurance accounts across auto, home and property. Coached teams on customer trust and retention.' },
-  { company: 'Concentrix', role: 'Subject Matter Expert / Assistant Team Leader / Trainer', start: '2019-06', end: '2022-08',
-    text: 'Led and mentored a team focused on resolving customer queries on the first call. Trained future team leads for Sprint/T-Mobile.' },
-  { company: 'Sitel', role: 'Retention / Email / Chat Agent', start: '2018-04', end: '2019-04',
-    text: 'Handled reader feedback and support for a nationwide news distribution account.' },
+export const skills: { name: string; text: string; jobs: string[] }[] = [
+  { name: 'Team supervision', text: 'Team supervision and performance management, from assistant team leader to contact center team lead.', jobs: ['concentrix', 'infosys'] },
+  { name: 'Coaching and mentoring', text: 'Coaching for skill development, including training people to become team leads.', jobs: ['concentrix', 'cognizant', 'infosys'] },
+  { name: 'Hitting KPIs', text: 'Motivating teams to reach their KPIs and watching the numbers every day.', jobs: ['infosys'] },
+  { name: 'Procedure conversion', text: 'Turning non-standard procedures into one standard format.', jobs: ['resourcepro'] },
+  { name: 'Communication', text: 'Strong communication and presentation skills, built on email, chat and training work.', jobs: ['sitel', 'concentrix', 'cognizant'] },
+  { name: 'Adaptability', text: 'Working under tight deadlines in fast-paced environments.', jobs: ['microsourcing', 'infosys'] },
+  { name: 'Problem-solving', text: 'Problem-solving and decision-making, from escalations to finding inefficiencies.', jobs: ['infosys', 'microsourcing'] },
+  { name: 'Insurance knowledge', text: 'Deep knowledge of how personal and commercial insurance work.', jobs: ['cognizant'] },
+];
+
+export const cvSkills = [
+  'Team supervision and performance management', 'Coaching and mentoring for skill development', 'Motivating teams to achieve KPIs',
+  'Converting procedures into a standard format', 'Strong communication and presentation skills', 'Adaptability in fast-paced environments',
+  'Problem-solving and decision-making', 'Deep knowledge of personal and commercial insurance',
+];
+
+export const stats = [
+  { value: 2018, label: 'Working in BPO since', plain: true },
+  { value: 6, label: 'Companies on the route' },
+  { value: 99, suffix: '%', label: 'Data entry accuracy at MicroSourcing' },
 ];
 
 export const education = {
@@ -88,3 +60,15 @@ export const education = {
   degree: 'BS Office Administration, major in Medical Transcription',
   year: 2019,
 };
+
+// A made-up office task for the sorting game. Not a client document.
+export const gameSteps = [
+  'Open the shared inbox and find the new request.',
+  'Check that every field on the form is filled in.',
+  'If a field is missing, reply and ask for it.',
+  'Once the form is complete, log it in the tracker.',
+  'After logging it, tell the team lead if it is urgent.',
+];
+
+const M = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+export const month = (d: string | null) => (d ? `${M[+d.slice(5) - 1]} ${d.slice(0, 4)}` : 'now');

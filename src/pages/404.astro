@@ -1,21 +1,10 @@
 ---
 import Base from '../layouts/Base.astro';
-import Scene from '../components/Scene.astro';
+import Header from '../components/Header.astro';
 ---
-<Base title="Wrong turn. | IVincent">
-  <meta slot="head" name="robots" content="noindex" />
-  <Scene />
-  <main id="main" class="lost">
-    <div class="wrap">
-      <div class="job">
-        <h1>Wrong turn.</h1>
-        <p class="intro">That page is not on this route.</p>
-        <div class="row"><a class="btn" href="/">Back to the start</a></div>
-      </div>
-    </div>
-  </main>
-  <script is:inline>document.documentElement.style.setProperty('--n','1');document.documentElement.style.setProperty('--s','1');document.querySelectorAll('.w').forEach(function(w){w.classList.add('lit')})</script>
+<Base title="Wrong turn | IVincent" description="This page does not exist.">
+  <canvas id="world" aria-hidden="true"></canvas>
+  <a class="btn lost-home" href="/">Back to the bay</a>
+  <main class="wrap lost" id="main"><h1>Wrong turn.</h1><p>There is no page on this road.</p></main>
+  <script>import { startWorld } from '../scripts/world'; startWorld();</script>
 </Base>
-<style is:global>
-  .lost{min-height:100svh;display:grid;align-items:center;padding:4rem 0 30svh}
-</style>

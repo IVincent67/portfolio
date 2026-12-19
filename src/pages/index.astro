@@ -1,33 +1,24 @@
 ---
 import Base from '../layouts/Base.astro';
-import Scene from '../components/Scene.astro';
+import PersonLd from '../components/PersonLd.astro';
 import Header from '../components/Header.astro';
 import Hero from '../components/Hero.astro';
-import NoteSheet from '../components/NoteSheet.astro';
-import Services from '../components/Services.astro';
-import Handoff from '../components/Handoff.astro';
-import Route from '../components/Route.astro';
-import Process from '../components/Process.astro';
-import Background from '../components/Background.astro';
+import Drive from '../components/Drive.astro';
+import Stats from '../components/Stats.astro';
+import Skills from '../components/Skills.astro';
+import Game from '../components/Game.astro';
+import About from '../components/About.astro';
 import Contact from '../components/Contact.astro';
 import Footer from '../components/Footer.astro';
-import PersonLd from '../components/PersonLd.astro';
+import { inlineSvg } from '../lib/svg';
 ---
 <Base>
   <PersonLd slot="head" />
   <a class="skip" href="#main">Skip to content</a>
-  <Scene />
+  <canvas id="world" aria-hidden="true"></canvas>
+  <div class="intro" aria-hidden="true"><i></i><Fragment set:html={inlineSvg('iv-mono.svg', 'iv')} /></div>
   <Header />
-  <main id="main">
-    <Hero />
-    <NoteSheet />
-    <Services />
-    <Handoff />
-    <Route />
-    <Process />
-    <Background />
-    <Contact />
-  </main>
+  <main id="main"><Hero /><Drive /><Stats /><Skills /><Game /><About /><Contact /></main>
   <Footer />
-  <script>import "../scripts/main";</script>
+  <script>import '../scripts/main';</script>
 </Base>

@@ -1,0 +1,6 @@
+---
+import { stats, profile } from '../data/profile';
+---
+<section class="stats wrap" aria-label="In short">
+  {stats.map((s) => <p class="stat rv"><strong data-count={s.value} data-plain={s.plain ? '1' : undefined} data-suffix={s.suffix ?? ''}>{s.value}{s.suffix}</strong><span>{s.label}</span></p>)}
+</section>

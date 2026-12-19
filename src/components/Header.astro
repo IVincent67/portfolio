@@ -1,23 +1,20 @@
 ---
 import { inlineSvg } from '../lib/svg';
-const mark = inlineSvg('iv-mark.svg', 'mk');
-const word = inlineSvg('ivincent-wordmark.svg', 'wm');
-const links = [
-  ['#services', 'Services'],
-  ['#handoff', 'Handoff'],
-  ['#route', 'Route'],
-  ['#process', 'Process'],
-  ['#background', 'Background'],
-];
+const links = [['#experience', 'Experience'], ['#skills', 'Skills'], ['#try', 'Try it'], ['#about', 'About'], ['/cv/', 'CV']];
 ---
-<header>
-  <div class="wrap">
-    <a class="brand" href="/" aria-label="IVincent, home"><Fragment set:html={mark} /><Fragment set:html={word} /></a>
-    <span class="sp"></span>
-    <nav aria-label="Sections">
-      {links.map(([href, label]) => <a href={href}>{label}</a>)}
-    </nav>
-    <button class="tog" id="tog" type="button" aria-pressed="false">Day mode</button>
+<header class="top" id="top">
+  <a class="brand" href="/" aria-label="IVincent, home"><Fragment set:html={inlineSvg('iv-mark.svg', 'mk')} /><Fragment set:html={inlineSvg('ivincent-wordmark.svg', 'wm')} /></a>
+  <nav class="links" aria-label="Sections">{links.map(([h, l]) => <a href={h}>{l}</a>)}</nav>
+  <div class="tools">
+    <button class="chip" id="motion" type="button">Motion on</button>
+    <button class="chip" id="theme" type="button">Day</button>
     <a class="btn sm" href="#contact">Contact</a>
+    <button class="chip menu" id="menu" type="button" aria-expanded="false" aria-controls="drawer">Menu</button>
   </div>
+  <nav class="drawer" id="drawer" aria-label="Menu" hidden>{[...links, ['#contact', 'Contact']].map(([h, l]) => <a href={h}>{l}</a>)}</nav>
 </header>
+<div class="ask" id="ask" role="region" aria-label="Animation setting">
+  <p>Your device asks websites to hold back animation, so this is the still version.</p>
+  <button class="btn sm" id="play" type="button">Play the animated version</button>
+  <button class="chip" id="nope" type="button">Keep it still</button>
+</div>

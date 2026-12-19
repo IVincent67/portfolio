@@ -1,0 +1,22 @@
+---
+import { jobs, month } from '../data/profile';
+---
+<section class="drive" id="experience" aria-labelledby="drive-h" style={`--n:${jobs.length}`}>
+  <div class="pin">
+    <h2 id="drive-h" class="wrap">The drive so far</h2>
+    <ol class="boards">
+      {jobs.map((j) => (
+        <li class="card" id={`job-${j.id}`}>
+          <p class="when"><time datetime={j.start}>{month(j.start)}</time> to {j.end ? <time datetime={j.end}>{month(j.end)}</time> : 'now'}</p>
+          <h3>{j.company}</h3>
+          <p class="jrole">{j.role}</p>
+          <ul>{j.points.map((p) => <li>{p}</li>)}</ul>
+        </li>
+      ))}
+    </ol>
+    <div class="stops wrap" role="group" aria-label="Stops">
+      <i class="fill" aria-hidden="true"></i>
+      {jobs.map((j, i) => <button type="button" data-stop={i} aria-label={`${j.company}, ${j.start.slice(0, 4)}`}><i></i><span>{j.start.slice(0, 4)}</span></button>)}
+    </div>
+  </div>
+</section>

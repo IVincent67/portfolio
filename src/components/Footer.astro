@@ -1,12 +1,4 @@
 ---
 import { profile } from '../data/profile';
-import { inlineSvg } from '../lib/svg';
-const mark = inlineSvg('iv-mark.svg', 'fm');
 ---
-<footer>
-  <div class="wrap">
-    <Fragment set:html={mark} />
-    <p>{profile.brand} · {profile.name}</p>
-    <p class="links"><a href="#main">Back to top</a> <a href="/cv">CV</a> <a href={profile.linkedin} rel="noopener">LinkedIn</a></p>
-  </div>
-</footer>
+<footer class="foot"><div class="wrap"><p>{profile.brand}, {profile.name}</p><p><a href="#top">Back to the start</a> <a href="/cv/">CV</a> <a href={profile.linkedin} target="_blank" rel="noopener">LinkedIn</a></p></div></footer>
