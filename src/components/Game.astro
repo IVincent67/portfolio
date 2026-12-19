@@ -1,8 +1,13 @@
 ---
-import { gameSteps, profile } from '../data/profile';
+import { gameSteps, profile, skills } from '../data/profile';
 const start = [2, 4, 0, 3, 1];
 ---
-<section class="wrap panel game" id="try" aria-labelledby="try-h">
+<section class="wrap panel" id="try" aria-labelledby="try-h">
+  <div class="ptabs" role="tablist" aria-label="Play">
+    <button class="ptab" role="tab" type="button" id="tab-sort" aria-selected="true" aria-controls="pn-sort">Fix my procedure</button>
+    <button class="ptab" role="tab" type="button" id="tab-trip" aria-selected="false" aria-controls="pn-trip" tabindex="-1">Last trip home</button>
+  </div>
+  <div class="game" id="pn-sort" role="tabpanel" aria-labelledby="tab-sort">
   <div>
     <h2 id="try-h" class="rv">{profile.gameHeading}</h2>
     <p class="rv">{profile.gameText}</p>
@@ -16,4 +21,29 @@ const start = [2, 4, 0, 3, 1];
         <span class="mv"><button type="button" data-d="-1" aria-label={`Move up: ${gameSteps[n]}`}>↑</button><button type="button" data-d="1" aria-label={`Move down: ${gameSteps[n]}`}>↓</button></span></li>
     ))}
   </ol>
+  </div>
+  <div id="pn-trip" class="tpanel" role="tabpanel" aria-labelledby="tab-trip">
+    <h3 id="trip-h" class="tripH">{profile.tripHeading}</h3>
+    <p>{profile.tripText}</p>
+    <div id="trip-stage" data-skills={JSON.stringify(skills.map((k) => ({ n: k.name, t: k.talk })))}>
+      <svg class="tposter" viewBox="0 0 320 180" role="img" aria-label="A jeepney on a three lane boulevard at dusk">
+        <defs><linearGradient id="tpg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#180A3E"/><stop offset=".55" stop-color="#C9446C"/><stop offset="1" stop-color="#F08A62"/></linearGradient></defs>
+        <rect width="320" height="180" fill="url(#tpg)"/><circle cx="230" cy="58" r="20" fill="#FFB765"/><rect y="62" width="320" height="30" fill="#33195C"/><path d="M0 62V48h18V38h14v10h20V30h16v18h28V42h22v20z" fill="#2B1452"/>
+        <rect y="92" width="320" height="86" fill="#2A1450"/><path d="M0 121h320M0 150h320" stroke="#FFD59A" stroke-width="1.5" stroke-dasharray="14 12" opacity=".6"/>
+        <rect x="52" y="104" width="86" height="34" rx="6" fill="#E9EDF5"/><rect x="52" y="124" width="92" height="8" fill="#FF4F8B"/><rect x="60" y="110" width="52" height="10" rx="3" fill="#FFCF8A"/><circle cx="72" cy="140" r="7" fill="#05020A"/><circle cx="124" cy="140" r="7" fill="#05020A"/>
+        <rect x="204" y="124" width="8" height="14" rx="4" fill="#FFB04A"/><circle cx="208" cy="120" r="4" fill="#F6CBA6"/>
+      </svg>
+    </div>
+    <p class="tskip"><a class="chip" href="#skills">Skip the game, just read my skills</a></p>
+  </div>
 </section>
+
+<style is:global>
+  .ptabs{display:flex;gap:.5rem;margin-bottom:1.4rem;flex-wrap:wrap}
+  .ptab{min-height:44px;padding:0 1.1rem;border-radius:99px;border:2px solid var(--rule);background:transparent;color:var(--ink);font:600 1rem var(--body);cursor:pointer}
+  .ptab[aria-selected=true]{background:var(--btn);border-color:var(--btn);color:var(--btnink);font-weight:750}
+  html:not(.js) .ptabs{display:none}html.js .tpanel{display:none}html.js .tpanel.on{display:block}
+  .tripH{font:900 clamp(1.6rem,3.4vw,2.4rem)/1.05 var(--head);margin-bottom:.8rem}.tpanel>p{max-width:46rem}
+  #trip-stage{margin-top:1.2rem}.tposter{display:block;width:100%;max-width:960px;aspect-ratio:16/9;border-radius:18px;border:1px solid var(--rule)}
+  .tskip{margin-top:1rem}.tskip .chip{white-space:normal;text-align:center}
+</style>

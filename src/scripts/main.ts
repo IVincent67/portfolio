@@ -1,5 +1,6 @@
 import { $, $$, calm, clamp, store } from './util';
 import { startWorld } from './world';
+import './clock';
 import './contact';
 import './sky';
 import './menu';
@@ -12,20 +13,23 @@ import { initRoute } from './route';
 import { initHorn } from './horn';
 import { initPage } from './page';
 import './cards';
+import './trip-tab';
+import './dash';
+import './keys';
 
 const R = document.documentElement;
 startWorld(); initSummary(); initRoute(); initHorn(); initPage();
 
 /* motion */
-const motion = $('#motion')!;
-const label = () => { motion.textContent = calm() ? 'Motion off' : 'Motion on'; motion.setAttribute('aria-pressed', String(!calm())); };
+const motion = $('#motion')!, motionM = $('#motion-m')!; // the dashboard button and its twin in the menu
+const label = () => { for (const m of [motion, motionM]) { m.textContent = calm() ? 'Motion off' : 'Motion on'; m.setAttribute('aria-pressed', String(!calm())); } };
 label();
 const setMotion = (m: 'full' | 'calm') => {
   store.set('motion', m); R.dataset.motion = m; delete R.dataset.ask;
   R.removeAttribute('data-gentle'); // an explicit choice beats the device setting
   label(); layout(); document.dispatchEvent(new Event('world:redraw'));
 };
-motion.addEventListener('click', () => setMotion(calm() ? 'full' : 'calm'));
+for (const m of [motion, motionM]) m.addEventListener('click', () => setMotion(calm() ? 'full' : 'calm'));
 /* the one-time note on gentle devices: leaves after use, after Close, or after 8 seconds */
 const hideAsk = () => { delete R.dataset.ask; };
 $('#calm-now')?.addEventListener('click', () => setMotion('calm'));
@@ -75,7 +79,3 @@ $('#check')!.addEventListener('click', () => {
   score.textContent = (score.dataset.win ?? 'Standardized in {n} seconds.').replace('{n}', String(s)) + ` Your best is ${best}.`; document.dispatchEvent(new Event('world:party'));
 });
 $('#shuffle')!.addEventListener('click', () => { t0 = 0; won = false; flip(() => { let o: HTMLLIElement[]; do { o = items().sort(() => Math.random() - 0.5); } while (o.some((x, i) => +x.dataset.n! === i)); list.append(...o); }); items().forEach((l) => l.classList.remove('ok', 'no')); score.textContent = 'The clock starts on your first move.'; });
-
-/* clocks */
-const clock = () => { const f = (tz?: string) => new Intl.DateTimeFormat([], { hour: 'numeric', minute: '2-digit', timeZone: tz }).format(new Date()); $('#clk-m')!.textContent = f('Asia/Manila'); $('#clk-v')!.textContent = f(); };
-clock(); setInterval(clock, 15000);

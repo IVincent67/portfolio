@@ -11,7 +11,7 @@ const dialog = async (name, opener, id) => {
   const back = await p.evaluate(() => (document.activeElement?.id || document.activeElement?.textContent || '').slice(0, 30)); ok(`keyboard: ${name} closes with Escape and focus returns`, !(await d.isVisible()) && (await on(opener) || await on('#menu')), back); };
 
 await key('Tab'); ok('keyboard: skip link comes first', await on('.skip'));
-await tabTo('#menu'); await key('Enter'); await p.waitForTimeout(300); await dialog('route card', '#route-open', '#route');
+await tabTo('#fold'); await key('Enter'); await p.waitForTimeout(300); await tabTo('#route-open', 14, 'Shift+Tab'); await dialog('route card', '#route-open', '#route');
 await dialog('60-second version', '#sum-open', '#sum');
 ok('keyboard: reaches the drive', await tabTo('[data-stop]', 60)); for (let i = 0; i < 5; i++) { await key('ArrowRight'); await p.waitForTimeout(1300); }
 ok('keyboard: drives to the last stop', (await p.getAttribute('.stops [aria-current]', 'data-stop')) === '5');

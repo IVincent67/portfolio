@@ -2,8 +2,10 @@
 // from sunset, through night, to dawn at the contact form.
 // Frame loop rule: nothing is allocated per frame. Palettes, sprites and layers are made at build time, in small chunks.
 import { $, clamp, smooth, calm, store, road, phone } from './util';
+import { handAngles, onTick } from './clock';
 import { KEYS, STEPS, SKY_H, SEA_H, makePal, radial, beam, palm, drawJeepney, rr, rng, sheet, lerp, type Key, type Pal } from './world-art';
 
+const TX = [0, 13.5, 0, -13.5], TY = [-13.5, 0, 13.5, 0]; // marks on the tower clock
 const LEVELS = ['high', 'medium', 'low'];
 const LAMPS = [0.16, 0.5, 0.84], SPARK_COL = ['#FF4F8B', '#FFB04A', '#2FD9C8', '#FFF3E6'], MAXS = 512;
 interface Rig {
@@ -25,16 +27,23 @@ export function addSky(name: string, keys: Key[]) { KEYS[name] = keys; pals.dele
 export function setSky(name: string | null, fixedTime: number | null = null, snap = false) { skyName = name ?? ''; fixedT = fixedTime; if (snap) snapNow = true; wake(); }
 export const jeepAt = (x: number, y: number) => x >= jX && x <= jX + jW && y >= jY && y <= jY + jH;
 export function flash() { flashT = 0.35; wake(); }
+// Headlights: null follows the night, true or false is the visitor's own switch.
+let beamOn: boolean | null = null, dark = false;
+export const lightsOn = () => beamOn ?? dark;
+export function lights(on: boolean | null) { beamOn = on; wake(); }
 
 let started = false;
 export function startWorld() {
   const cv = $<HTMLCanvasElement>('#world'); const g = cv?.getContext('2d', { alpha: false });
   if (!cv || !g || started) return; started = true;
   const R = document.documentElement, c = g;
-  let L: Rig | null = null, level = 0, buildId = 0, building = false, fired = false, paused = false, go = false;
+  let tagged = false, L: Rig | null = null, level = 0, buildId = 0, building = false, fired = false, paused = false, go = false;
   let sy = scrollY, vy = 0, drift = 0, rx = road.x, time = 0, mx = 0, my = 0, tmx = 0, tmy = 0, last = 0, lastDraw = 0, raf = 0, entered = calm() ? 1 : 0, nSpark = 0;
   let P = palFor(R.dataset.theme ?? 'sunset'), pn = R.dataset.theme ?? 'sunset';
   const drive = $('#experience'), contact = $('#contact');
+
+  let hand = handAngles(); // once a second; the drawing only reads it
+  onTick(() => { hand = handAngles(); cv.dataset.hands = `${hand.h.toFixed(3)},${hand.m.toFixed(3)},${hand.s.toFixed(3)}`; if (calm()) wake(); });
 
   /* stars and sparks live in fixed arrays */
   const NS = 110, stx = new Float32Array(NS), sty = new Float32Array(NS), sts = new Float32Array(NS), stp = new Float32Array(NS);
@@ -66,7 +75,7 @@ export function startWorld() {
   /* build: sprites at once, the heavy layers in small chunks. Old layers keep showing until the new set is whole. */
   function newRig(): Rig {
     const W = cv!.clientWidth, H = cv!.clientHeight, D = dprFor(), S = clamp(H / 820, 0.62, 1.5) * (W < 700 ? 0.8 : 1), sr = (W < 700 ? 80 : 118) * S;
-    const bar = document.getElementById('tabbar'), B = H - (bar && phone.matches ? 56 : 0);
+    const bar = document.getElementById('tabbar'), B = H - (bar && phone.matches && getComputedStyle(bar).display !== 'none' ? 56 : 0); // landscape phones have no tab bar
     return { W, H, B, D, S, T: 1700 * S, sil: [null, null, null], tin: [null, null, null], wins: [], jeep: null,
       sun: radial(Math.ceil(2 * sr * D), [[0, '#FFEDBC'], [1, '#FFBE5C']], true), glow: radial(192, [[0, 'rgba(255,190,110,.5)'], [0.1765, 'rgba(255,190,110,.5)'], [1, 'rgba(255,190,110,0)']], false),
       moon: radial(Math.ceil(60 * S * D), [[0, '#FFF3DC'], [1, '#FFF3DC']], true), lamp: radial(Math.ceil(168 * S * D), [[0, 'rgba(255,200,120,.38)'], [1, 'rgba(255,190,110,0)']], false), beam: beam(S * D),
@@ -105,7 +114,7 @@ export function startWorld() {
   }
   function startBuild() {
     const id = ++buildId, nl = newRig(); building = true;
-    const apply = () => { L = nl; cv!.width = nl.W * nl.D; cv!.height = nl.H * nl.D; };
+    const apply = () => { tagged = false; L = nl; cv!.width = nl.W * nl.D; cv!.height = nl.H * nl.D; };
     if (!L) apply();
     const it = gen(nl);
     const step = () => {
@@ -122,7 +131,11 @@ export function startWorld() {
   function target() {
     if (fixedT !== null) return fixedT;
     const h = innerHeight; let t = 0;
-    if (road.p >= 0) t = 0.6 * clamp(road.p);
+    if (road.p >= 0) { // phone: each swipe moves the sky, scrolling through the drive nudges it, and after the drive it is night before the contact dawn
+      t = clamp(road.p);
+      if (drive) { const b = drive.getBoundingClientRect(); t = Math.max(clamp(t + 0.25 * clamp((h * 0.6 - b.top) / (b.height + h * 0.2)) * (1 - t)), clamp((h * 0.8 - b.bottom) / (h * 0.6))); }
+      t *= 0.6;
+    }
     else if (drive) { const b = drive.getBoundingClientRect(); t = 0.6 * clamp(-b.top / Math.max(1, b.height - h)); if (b.top > 0) t = 0; }
     if (contact) { const b = contact.getBoundingClientRect(); t = Math.max(t, t + 0.4 * smooth((h * 1.1 - b.top) / (h * 1.1))); }
     return t;
@@ -155,6 +168,16 @@ export function startWorld() {
     if (s.tin[0]) strip(s, s.tin[0], wx * 0.05 + mx * 6, hz + 1);
     if (s.tin[1]) { strip(s, s.tin[1], wx * 0.11 + mx * 12, hz + 1);
       if (!low) for (let i = 0; i < 3; i++) { c.globalAlpha = clamp(win * 3 - i); if (c.globalAlpha > 0.01) strip(s, s.wins[i], wx * 0.11 + mx * 12, hz + 1); } c.globalAlpha = 1; }
+    // the clock tower: rides with the near city, its face shows the real time in Manila and glows at night
+    { const per = W < 700 ? W * 1.5 : Math.max(T, W * 1.3), tx = ((((W * (W < 700 ? 0.5 : 0.92) - wx * 0.11 + 60 * S) % per) + per) % per) - 60 * S + mx * 12, base = hz + 1, fy = base - 186 * S, fr = 17 * S;
+      if (tx < W + 60 * S) {
+        c.fillStyle = P.near[ti]; c.fillRect(tx - 24 * S, base - 212 * S, 48 * S, 212 * S); c.fillRect(tx - 28 * S, base - 216 * S, 56 * S, 6 * S); c.fillRect(tx - 28 * S, base - 160 * S, 56 * S, 5 * S);
+        c.beginPath(); c.moveTo(tx - 24 * S, base - 216 * S); c.lineTo(tx, base - 252 * S); c.lineTo(tx + 24 * S, base - 216 * S); c.fill(); c.fillRect(tx - 1.5 * S, base - 268 * S, 3 * S, 18 * S);
+        if (win > 0.05) { if (!low) { c.globalCompositeOperation = 'lighter'; c.globalAlpha = win; c.drawImage(s.lamp, tx - 62 * S, fy - 62 * S, 124 * S, 124 * S); c.globalCompositeOperation = 'source-over'; } c.globalAlpha = win; c.fillStyle = '#FFD27A'; for (let i = 0; i < 4; i++) c.fillRect(tx - 3 * S, base - (136 - i * 32) * S, 6 * S, 13 * S); c.globalAlpha = 1; }
+        c.fillStyle = win > 0.3 ? '#FFE7AE' : '#FFF3E0'; c.beginPath(); c.arc(tx, fy, fr, 0, 7); c.fill(); c.strokeStyle = '#2A1038'; c.lineWidth = 2 * S; c.stroke(); c.lineCap = 'round';
+        c.fillStyle = '#2A1038'; for (let i = 0; i < 4; i++) c.fillRect(tx + TX[i] * S - S, fy + TY[i] * S - S, 2 * S, 2 * S);
+        for (let i = 0; i < 3; i++) { const a = i === 0 ? hand.h : i === 1 ? hand.m : hand.s, l = (i === 0 ? 8 : i === 1 ? 12 : 13) * S; c.strokeStyle = i === 2 ? '#C41D5E' : '#2A1038'; c.lineWidth = (i === 0 ? 3 : i === 1 ? 2 : 1) * S; c.beginPath(); c.moveTo(tx, fy); c.lineTo(tx + Math.sin(a) * l, fy - Math.cos(a) * l); c.stroke(); }
+      } }
     // bay
     if (!low) c.drawImage(P.atlas, i0, SKY_H, 1, SEA_H, 0, hz, W, roadY - hz + 2);
     if (f > 0.003 && !low) { c.globalAlpha = f; c.drawImage(P.atlas, i1, SKY_H, 1, SEA_H, 0, hz, W, roadY - hz + 2); c.globalAlpha = 1; }
@@ -174,9 +197,10 @@ export function startWorld() {
       c.globalCompositeOperation = 'source-over'; c.globalAlpha = 1; }
     c.fillStyle = 'rgba(255,214,140,.5)'; const ry = roadY + (B - roadY) * 0.72; for (let x = -((wx * 1.05) % (90 * S)) - 90 * S; x < W; x += 90 * S) c.fillRect(x, ry, 44 * S, 3 * S);
     if (!s.jeep) return;
-    const jw = 270 * S, jh = 112 * S, park = W < 700 ? W * 0.1 : lerp(W * 0.5, W * 0.12, smooth(sy / (H * 0.8))), jx = lerp(-jw * 1.3, park, 1 - (1 - entered) ** 3) + clamp(vy * 0.02, -30, 60), jy = roadY + (B - roadY) * 0.5 - jh + (still ? 0 : Math.sin(wx / 23) * 1.2);
+    const land = H < 500 && W >= 600, jw = 270 * S, jh = 112 * S, park = land ? W * 0.03 : W < 700 ? W * 0.1 : lerp(W * 0.5, W * 0.12, smooth(sy / (H * 0.8))), jx = lerp(-jw * 1.3, park, 1 - (1 - entered) ** 3) + clamp(vy * 0.02, -30, 60), jy = roadY + (B - roadY) * 0.5 - jh + (still ? 0 : Math.sin(wx / 23) * 1.2);
     jX = jx; jY = jy; jW = jw; jH = jh;
-    const env = flashT > 0 ? Math.sin(Math.PI * (1 - flashT / 0.35)) : 0, bm = Math.max(win > 0.3 ? win : 0, env);
+    if (!tagged && entered >= 1 && Math.abs(vy) < 1) { tagged = true; cv!.dataset.jeep = `${jx | 0},${jy | 0},${jw | 0},${jh | 0}`; } // once per build, for the inspection checks
+    const env = flashT > 0 ? Math.sin(Math.PI * (1 - flashT / 0.35)) : 0, bm = Math.max(beamOn === null ? (win > 0.3 ? win : 0) : beamOn ? 1 : 0, env); dark = win > 0.3;
     if (bm > 0) { const lx = jx + 254 * S, ly = jy + 57 * S;
       if (low) { c.globalAlpha = 0.2 * bm; c.fillStyle = '#FFECB4'; c.beginPath(); c.moveTo(lx, ly - 3); c.lineTo(lx + 340 * S, ly - 22 * S); c.lineTo(lx + 340 * S, ly + 60 * S); c.lineTo(lx, ly + 4); c.fill(); }
       else { c.globalAlpha = bm; c.drawImage(s.beam, lx, ly - 22 * S, 340 * S, 82 * S); } c.globalAlpha = 1; }

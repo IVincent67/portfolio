@@ -23,7 +23,7 @@ function beep(c: Ctx, at: number) {
 }
 
 function honk() {
-  flash();
+  flash(); document.dispatchEvent(new Event('horn')); // the dashboard buzzes a phone for it
   const c = audio(); if (!c) return;
   const go = () => { try { const t = c.currentTime + 0.02; beep(c, t); beep(c, t + 0.25); } catch { /* no sound is fine */ } };
   try { if (c.state === 'suspended') { const r = c.resume(); if (r && r.then) r.then(go, () => {}); else go(); } else go(); } catch { /* ignore */ }

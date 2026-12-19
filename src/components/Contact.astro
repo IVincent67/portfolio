@@ -3,7 +3,7 @@ import { profile } from '../data/profile';
 const topics = ['A job opening', 'A project', 'A question', 'Something else'];
 ---
 <section class="wrap panel contact" id="contact" aria-labelledby="contact-h">
-  <div><h2 id="contact-h" class="rv">{profile.contactHeading}</h2><p class="rv">{profile.contactText}</p><p class="rv"><a class="btn alt" href={profile.linkedin} target="_blank" rel="noopener">Ian on LinkedIn</a></p></div>
+  <div><h2 id="contact-h" class="rv">{profile.contactHeading}</h2><p class="rv">{profile.contactText}</p><p class="rv"><a class="btn alt" href={profile.linkedin} target="_blank" rel="noopener">{profile.linkedinLabel}</a></p></div>
   <form id="form" novalidate>
     <fieldset class="topics"><legend>What is it about?</legend>{topics.map((t, i) => <label><input type="radio" name="handoff" value={t} checked={i === 0} /><span>{t}</span></label>)}</fieldset>
     <div class="two"><p class="fld"><label for="f-name">Your name</label><input id="f-name" name="from_name" autocomplete="name" required /></p>
@@ -14,4 +14,4 @@ const topics = ['A job opening', 'A project', 'A question', 'Something else'];
     <button class="btn" id="send" type="submit">Send message</button>
   </form>
 </section>
-<dialog id="sent" aria-labelledby="sent-h"><h2 id="sent-h">Message sent</h2><p>Ian will reply by email.</p><form method="dialog"><button class="btn">Back to the bay</button></form></dialog>
+<dialog id="sent" aria-labelledby="sent-h"><h2 id="sent-h">Message sent</h2><p>{profile.sentText}</p><form method="dialog"><button class="btn">Back to the bay</button></form></dialog>

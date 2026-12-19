@@ -7,7 +7,7 @@ import anybodyLatin from '@fontsource-variable/anybody/files/anybody-latin-stand
 import atkinsonLatin from '@fontsource-variable/atkinson-hyperlegible-next/files/atkinson-hyperlegible-next-latin-wght-normal.woff2?url';
 import { profile } from '../data/profile';
 interface Props { title?: string; description?: string }
-const { title = `${profile.brand} | ${profile.name}`, description = `${profile.name}, ${profile.role}. ${profile.intro}` } = Astro.props;
+const { title = `${profile.brand} | ${profile.name}`, description = `${profile.name}, ${profile.role}. ${profile.metaIntro}` } = Astro.props;
 ---
 <!doctype html>
 <html lang="en" data-theme="sunset" data-motion="full">
@@ -31,6 +31,7 @@ const { title = `${profile.brand} | ${profile.name}`, description = `${profile.n
       (function () {
         var R = document.documentElement, get = function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } };
         R.classList.add('js');
+        if (get('dash') === 'open') R.dataset.dash = 'open';
         if (get('theme') === 'day') R.dataset.theme = 'day';
         // Live sky: Manila is UTC+8 all year, day colors from 06:00 to 17:30. Same hours as live.ts.
         if (get('theme') === 'live') { var d = new Date(), t = ((d.getUTCHours() + 8) % 24) * 60 + d.getUTCMinutes(); R.dataset.sky = 'live'; R.dataset.theme = t >= 360 && t < 1050 ? 'day' : 'sunset'; }

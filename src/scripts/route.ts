@@ -1,5 +1,5 @@
 // The route card: six stops, stamped as the visitor reaches them. Saved in localStorage ('route').
-import { $, $$, calm, gentle, store } from './util';
+import { $, $$, calm, gentle, store, phone } from './util';
 import { openDialog, closeDialog } from './dialog';
 
 const SLOTS: [string, string, string][] = [['drive', 'Drive', '#experience'], ['skills', 'Skills', '#skills'], ['play', 'Play', '#try'], ['about', 'About', '#about'], ['cv', 'CV', '/cv/'], ['contact', 'Contact', '#contact']];
@@ -12,7 +12,7 @@ let onAdd: ((id: string) => void) | null = null;
 export function stamp(id: string) {
   if (!IDS.includes(id)) return;
   const a = got(); if (a.includes(id)) return;
-  store.set('route', JSON.stringify([...a, id])); if (onAdd) onAdd(id);
+  store.set('route', JSON.stringify([...a, id])); if (onAdd) onAdd(id); document.dispatchEvent(new Event('route:stamp'));
 }
 
 export function initRoute() {
@@ -21,7 +21,16 @@ export function initRoute() {
   const who = new Map<Element, string>(), timers = new Map<string, number>(), inBand = new Set<string>(), needLeave = new Set<string>(), fresh = new Set<string>();
   let shown = false;
   const toast = document.createElement('div'); toast.className = 'toast'; toast.setAttribute('role', 'status'); toast.setAttribute('aria-live', 'polite'); document.body.appendChild(toast);
-  let tt = 0; const say = (id: string) => { toast.textContent = ''; window.setTimeout(() => { toast.textContent = `Stamped: ${NAME[id]}`; toast.setAttribute('data-show', ''); }, 30); clearTimeout(tt); tt = window.setTimeout(() => toast.removeAttribute('data-show'), 2000); };
+  // Phones: just under the header (or at the top edge when the header is hidden), moved down past any control it would cover.
+  const place = () => {
+    if (!phone.matches) { toast.style.top = ''; return; }
+    const hd = $('#top'), hb = hd?.getBoundingClientRect(), base = hb && hb.bottom > 4 && getComputedStyle(hd!).visibility !== 'hidden' ? hb.bottom + 6 : 6;
+    const w = toast.offsetWidth, h = toast.offsetHeight, l = (innerWidth - w) / 2 - 4, r = l + w + 8, ctl: DOMRect[] = [];
+    for (const e of $$('a,button,input,textarea,select,summary,.sign,[role=tab]')) { if (e.closest('.toast,#top')) continue; const b = e.getBoundingClientRect(); if (b.width && b.bottom > base && b.top < innerHeight && b.right > l && b.left < r && getComputedStyle(e).visibility !== 'hidden') ctl.push(b); }
+    let y = base; while (y < innerHeight * 0.6 && ctl.some((b) => b.bottom > y - 4 && b.top < y + h + 4)) y += 8;
+    toast.style.top = `calc(env(safe-area-inset-top, 0px) + ${y < innerHeight * 0.6 ? y : base}px)`;
+  };
+  let tt = 0; const say = (id: string) => { toast.textContent = ''; window.setTimeout(() => { toast.textContent = `Stamped: ${NAME[id]}`; place(); toast.setAttribute('data-show', ''); }, 30); clearTimeout(tt); tt = window.setTimeout(() => toast.removeAttribute('data-show'), 2000); };
 
   function render() {
     const a = got();

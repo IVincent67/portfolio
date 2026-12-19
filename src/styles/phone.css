@@ -44,10 +44,10 @@
   html.js .tabp{display:none}
   .sign{padding:.7rem .9rem;min-height:48px}
 
-  /* game */
+  /* game: a small six-dot grip (44px touch area) beside the step text */
   .grip{display:block}
-  #steps li{display:grid;grid-template-columns:auto 1fr auto;grid-template-areas:"n t t" "g g m";gap:.4rem .7rem;align-items:center;padding:.6rem .7rem .7rem .9rem}
-  #steps li:before{grid-area:n}.tx{grid-area:t}.grip{grid-area:g;width:auto;height:48px;margin:0;border:1px solid var(--rule);border-radius:10px;background-color:var(--ground)}.mv{grid-area:m}
+  #steps li{display:grid;grid-template-columns:auto 1fr 44px;grid-template-areas:"n t g" "m m m";gap:.2rem .6rem;align-items:center;padding:.6rem .5rem .6rem .9rem}
+  #steps li:before{grid-area:n}.tx{grid-area:t}.grip{grid-area:g;margin:0}.mv{grid-area:m;justify-self:end}
   .mv{gap:.4rem}.mv button{width:48px;height:48px}
 
   /* contact */
@@ -63,16 +63,36 @@
   :root{--tab:48px}
   #tabbar a{flex-direction:row;gap:.4rem;font-size:.85rem}
 }
+/* landscape: no tab bar (the menu lists all five sections); side gutters of 60px are kept free for thumb controls */
 @media (max-height:499px) and (min-width:600px){
-  .hero{min-height:0;padding:4.8rem 0 2.5rem}.hero .wrap{display:grid;grid-template-columns:auto 1fr;column-gap:2.4rem;align-items:center}
-  .hero h1{grid-row:1/span 3;font-size:min(8vw,19vh)}.role{margin-top:0}.lead{margin-bottom:.7rem;font-size:1rem}.hero .btn{min-height:44px}.hero .row{display:flex}.hero .row .btn:first-child{grid-column:auto}
+  :root{--tab:0px}#tabbar{display:none}
+  html{scroll-padding-top:48px}
+}
+@media (max-height:499px) and (min-width:600px){
+  .hero{min-height:100vh;min-height:100svh;align-items:flex-start;padding:4.2rem 0 1rem}.hero .wrap{display:grid;grid-template-columns:auto 1fr;column-gap:1.4rem;align-items:start}
+  .hero h1{grid-row:1/span 3;font-size:min(6vw,15vh)}.role{margin-top:0;font-size:1.05rem}.lead{margin-bottom:.5rem;font-size:.9rem;line-height:1.4;padding:.25rem .6rem}.hero .btn{min-height:44px;padding:0 1rem;font-size:.92rem}.hero .row{display:flex;gap:.5rem}.hero .row .btn:first-child{grid-column:auto}
   html.js[data-motion=full] .drive{min-height:0;padding-bottom:30vh}.drive h2{font-size:1.7rem}
   html.js[data-motion=full] .card{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,8fr);column-gap:1.4rem;align-items:start;padding:.7rem 1.2rem}
   html.js[data-motion=full] .card>ul{grid-column:2;grid-row:1/span 3;margin-top:.1rem}
   html.js[data-motion=full] .card h3{font-size:1.8rem}
-  html.js[data-motion=full] .stops button{min-height:56px}html.js[data-motion=full] .drive h2{margin-bottom:.5rem}.top{top:.4rem}
+  html.js[data-motion=full] .stops button{min-height:56px}html.js[data-motion=full] .drive h2{margin-bottom:.5rem}
   .stats{padding-top:2rem}
 }
 @media (max-width:699px),(max-height:499px){html.js[data-motion=full] .card ul.skl{padding-left:0}}
 @media (max-height:499px) and (min-width:600px){html.js[data-motion=full] .card h3{font-size:1.45rem}}
 @media (max-width:699px){.hero:before{background:linear-gradient(90deg,var(--scrim) 60%,#0000 130%)}}
+/* landscape game: two columns, compact rows, everything inside the screen below a 44px header and between 60px gutters */
+@media (max-height:499px) and (min-width:600px){
+  .panel.game{margin-bottom:6vh;padding:.5rem .7rem;grid-template-columns:minmax(0,4fr) minmax(0,8fr);gap:.8rem;border-radius:16px}
+  .game h2{font-size:1.2rem;margin-bottom:.25rem}.game p{font-size:.82rem;line-height:1.3}.score{margin:.3rem 0;font-size:.8rem}.fine{margin-top:.3rem;font-size:.72rem;line-height:1.25}
+  .game .row{gap:.5rem}.game .row .btn,.game .row .chip{min-height:44px;padding:0 .8rem;font-size:.85rem}
+  .panel.game #steps{gap:.25rem}
+  #steps li{grid-template-columns:auto 44px 1fr auto;grid-template-areas:"n g t m";gap:.3rem;padding:0 .3rem 0 .5rem;min-height:48px}
+  #steps li:before{grid-area:n}.grip{grid-area:g;margin:0}.tx{grid-area:t;font-size:.82rem;line-height:1.2}.mv{grid-area:m;justify-self:auto}.mv{gap:0}.mv button{width:44px;height:44px}
+}
+/* landscape: everything sits between the thumb gutters (60px plus the notch side) */
+@media (max-height:499px) and (min-width:600px){
+  :root{--gl:calc(60px + env(safe-area-inset-left,0px));--gr:calc(60px + env(safe-area-inset-right,0px))}
+  .wrap,html.js[data-motion=full] .stops{width:auto;margin-left:var(--gl);margin-right:var(--gr)}
+  html.js[data-motion=full] .boards{margin:0 var(--gr) 0 var(--gl);padding-left:0;padding-right:0;scroll-padding:0}
+}

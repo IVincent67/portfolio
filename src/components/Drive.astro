@@ -6,6 +6,7 @@ import '../styles/cards.css';
 <section class="drive" id="experience" aria-labelledby="drive-h" style={`--n:${jobs.length}`}>
   <div class="pin">
     <h2 id="drive-h" class="wrap">{profile.driveHeading}</h2>
+    <p class="wrap dsub">{profile.driveText}</p>
     <ol class="boards">
       {jobs.map((j) => (
         <li class="card" id={`job-${j.id}`}>
@@ -14,12 +15,12 @@ import '../styles/cards.css';
               <p class="when"><time datetime={j.start}>{month(j.start)}</time> to {j.end ? <time datetime={j.end}>{month(j.end)}</time> : 'now'}{j.note && <span class="jnote"> ({j.note})</span>}</p>
               <h3>{j.company}</h3>
               <p class="jrole">{j.role}</p>
-              <ul>{j.points.map((p) => <li>{p}</li>)}</ul>
+              <ul>{j.talk.map((p) => <li>{p}</li>)}</ul>
             </div>
             <div class="back face" id={`back-${j.id}`}>
               <p class="bco">{j.company}</p>
               <p class="bsk">Skills used here</p>
-              <ul class="skl">{skills.filter((k) => k.jobs.includes(j.id)).map((k) => <li><strong>{k.name}</strong><span class="skt"> {k.text}</span></li>)}</ul>
+              <ul class="skl">{skills.filter((k) => k.jobs.includes(j.id)).map((k) => <li><strong>{k.name}</strong><span class="skt"> {k.talk}</span></li>)}</ul>
             </div>
           </div>
         </li>
@@ -29,5 +30,6 @@ import '../styles/cards.css';
       <i class="fill" aria-hidden="true"></i>
       {jobs.map((j, i) => <button type="button" data-stop={i} aria-label={`${j.company}, ${j.start.slice(0, 4)}`}><i></i><span>{j.start.slice(0, 4)}</span></button>)}
     </div>
+    <div class="drow"><button class="gb" type="button" data-act="prev">Previous</button><button class="gb gas" type="button" data-act="gas" aria-label="Gas, hold to drive">Gas</button><button class="gb" type="button" data-act="next">Next</button></div>
   </div>
 </section>

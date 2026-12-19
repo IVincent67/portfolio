@@ -1,0 +1,26 @@
+// The live clock with a mocked time: time zones, midnight, a hidden tab, one timer, and a tower that agrees with the digits.
+import { b, done, ok, url } from './kit.mjs';
+const at = async (iso, zone, opt = {}) => { const c = await b.newContext({ viewport: { width: 1440, height: 820 }, locale: 'en-US', timezoneId: zone, ...opt }); await c.addInitScript(() => sessionStorage.setItem('seen', '1')); const p = await c.newPage(); p.errs = []; p.on('pageerror', (e) => p.errs.push(String(e))); await p.clock.install({ time: new Date(iso) }); await p.goto(url + '/'); await p.clock.runFor(1500); return p; };
+const read = (p) => p.evaluate(() => { const t = (k) => document.querySelector(`#about [data-clock=${k}]`); return { time: t('time').textContent.replace(/\s/g, ' '), date: t('date').textContent, diff: t('diff').textContent, greet: t('greet').textContent, dt: t('time').dateTime }; });
+const CASES = [
+  ['Manila', '2026-07-01T01:05:00Z', 'Asia/Manila', /^9:05:0\d AM$/, 'Wednesday, July 1', 'Same time as you.', 'Good morning'],
+  ['New York in summer', '2026-07-01T04:30:00Z', 'America/New_York', /^12:30:0\d PM$/, 'Wednesday, July 1', 'You’re 12 hours behind me.', 'Good afternoon'],
+  ['New York in winter', '2026-01-15T10:00:00Z', 'America/New_York', /^6:00:0\d PM$/, 'Thursday, January 15', 'You’re 13 hours behind me.', 'Good evening'],
+  ['Kolkata', '2026-07-01T20:00:00Z', 'Asia/Kolkata', /^4:00:0\d AM$/, 'Thursday, July 2', 'You’re 2.5 hours behind me.', 'Good evening'],
+  ['Kiritimati', '2026-07-01T21:00:00Z', 'Pacific/Kiritimati', /^5:00:0\d AM$/, 'Thursday, July 2', 'You’re 6 hours ahead of me.', 'Good morning'],
+  ['Tokyo, one hour', '2026-07-01T04:00:00Z', 'Asia/Tokyo', /^12:00:0\d PM$/, 'Wednesday, July 1', 'You’re 1 hour ahead of me.', 'Good afternoon'],
+];
+await Promise.all(CASES.map(async ([n, iso, zone, time, date, diff, greet]) => { const p = await at(iso, zone), r = await read(p); ok(`clock: right for a visitor in ${n}`, time.test(r.time) && r.date === date && r.diff === diff && r.greet === greet, r); ok(`clock: no script errors in ${n}`, !p.errs.length, p.errs); await p.context().close(); }));
+{ const p = await at('2026-12-31T15:59:57Z', 'America/New_York'), a = await read(p); await p.clock.runFor(3000); const z = await read(p);
+  ok('clock: midnight rolls the date and the year', a.date === 'Thursday, December 31' && /^11:59:5\d PM$/.test(a.time) && z.date === 'Friday, January 1' && /^12:00:0\d AM$/.test(z.time) && z.dt.startsWith('2027-01-01T00:00:0'), [a, z]);
+  ok('clock: not announced every second', await p.evaluate(() => [...document.querySelectorAll('[data-clock]')].every((e) => !e.closest('[aria-live],[role=status],[role=timer]')))); await p.context().close(); }
+{ const p = await at('2026-07-01T01:00:00Z', 'Asia/Manila'); const hide = (v) => p.evaluate((h) => { Object.defineProperty(document, 'hidden', { configurable: true, get: () => h }); document.dispatchEvent(new Event('visibilitychange')); }, v);
+  await hide(true); const a = await read(p); await p.clock.runFor(5000); const still = await read(p); await p.clock.fastForward(2 * 3600000); await hide(false); const z = await read(p); ok('clock: stops while the tab is hidden', a.time === still.time, [a.time, still.time]); ok('clock: right at once when the tab is back', /^11:00:0\d AM$/.test(z.time), z); await p.context().close(); }
+{ const c = await b.newContext({ locale: 'en-GB', timezoneId: 'Europe/London' }), p = await c.newPage(); await c.addInitScript(() => { const st = window.setTimeout; window.__t = []; window.setTimeout = (f, ms, ...a) => { if (ms > 4 && ms <= 1004) window.__t.push([Date.now(), ms, (Date.now() + ms) % 1000]); return st(f, ms, ...a); }; }); await p.goto(url + '/'); await p.waitForTimeout(2500);
+  const r = await p.evaluate(async () => { window.__t = []; await new Promise((r) => requestAnimationFrame(r)); const t0 = Date.now(); while (Date.now() - t0 < 5000) await new Promise((r) => { const m = new MessageChannel(); m.port1.onmessage = r; m.port2.postMessage(0); }); return window.__t.filter((x) => x[2] >= 2 && x[2] <= 8 && x[1] > 500).length; });
+  ok('clock: one timer, once a second', r >= 4 && r <= 6, r); ok('clock: 24 hours where the browser uses them', /^\d\d:\d\d:\d\d$/.test((await read(p)).time), await read(p)); await c.close(); }
+// The tower: the hands it draws, the digits on the page and a Live sky all come from the same second.
+for (const [iso, h, m] of [['2026-07-01T01:15:20Z', 9, 15], ['2026-07-01T13:40:05Z', 21, 40]]) { const p = await at(iso, 'America/New_York'); await p.evaluate(() => localStorage.setItem('theme', 'live')); await p.reload(); await p.clock.runFor(3000);
+  const t = await p.evaluate(() => ({ hands: (document.querySelector('#world').dataset.hands || '').split(',').map(Number), theme: document.documentElement.dataset.theme })), T = Math.PI * 2, near = (a, x) => Math.abs(a - x) < 0.02, s = +(await read(p)).dt.slice(17, 19);
+  ok(`clock: tower hands, digits and Live sky agree at ${h}:${m}`, near(t.hands[0], (((h % 12) + m / 60) / 12) * T) && near(t.hands[1], ((m + s / 60) / 60) * T) && near(t.hands[2], (s / 60) * T) && t.theme === (h === 9 ? 'day' : 'sunset'), [t, s]); await p.context().close(); }
+await done();

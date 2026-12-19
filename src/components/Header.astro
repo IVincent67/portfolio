@@ -7,17 +7,17 @@ const links = [['#experience', 'Experience'], ['#skills', 'Skills'], ['#try', 'T
   <a class="brand" href="/" aria-label="IVincent, home"><Fragment set:html={inlineSvg('iv-mark.svg', 'mk')} /><Fragment set:html={inlineSvg('ivincent-wordmark.svg', 'wm')} /></a>
   <nav class="links" aria-label="Sections">{links.map(([h, l]) => <a href={h}>{l}</a>)}</nav>
   <div class="tools">
-    <button class="chip" id="motion" type="button">Motion on</button>
-    <button class="chip" id="theme" type="button" aria-label="Sky: Sunset. Change to Day"><span class="pre">Sky: </span><span>Sunset</span></button>
+    <time class="hclk" data-clock="short"></time>
+    <button class="chip" id="dash-open" type="button" aria-haspopup="dialog" aria-controls="dash">Controls</button>
     <a class="btn sm hcontact" href="#contact">Contact</a>
     <button class="chip menu" id="menu" type="button" aria-expanded="false" aria-controls="drawer">Menu</button>
   </div>
   <nav class="drawer" id="drawer" aria-label="Menu" hidden>
     <div class="dsec">{links.slice(0, 4).map(([h, l]) => <a href={h}>{l}</a>)}<a href="#contact">Contact</a></div>
     <a href="/cv/">CV</a>
-    <button type="button" id="route-open">Route card</button>
-    <button type="button" id="honk">Honk</button>
-    <div class="dmo" id="dmotion"></div>
+    <button type="button" data-act="route">Route card</button>
+    <button type="button" data-act="horn">Horn</button>
+    <button type="button" id="motion-m" aria-pressed="true">Motion on</button>
   </nav>
 </header>
 <div class="ask" id="ask" role="region" aria-label="Animation setting">

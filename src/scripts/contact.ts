@@ -12,7 +12,7 @@ const KEY = import.meta.env.PUBLIC_EMAILJS_PUBLIC_KEY, SERVICE = import.meta.env
 function fail(text: string, field?: string) {
   err.textContent = text + ' '; err.hidden = false;
   if (field) { const f = $(field)!; f.setAttribute('aria-invalid', 'true'); f.focus(); return; }
-  const a = document.createElement('a'); a.href = profile.linkedin; a.target = '_blank'; a.rel = 'noopener'; a.textContent = 'Message Ian on LinkedIn instead.'; err.append(a);
+  const a = document.createElement('a'); a.href = profile.linkedin; a.target = '_blank'; a.rel = 'noopener'; a.textContent = 'Message me on LinkedIn instead.'; err.append(a);
 }
 form.addEventListener('input', (e) => (e.target as Element).removeAttribute('aria-invalid'));
 form.addEventListener('submit', async (e) => {

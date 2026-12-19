@@ -77,3 +77,7 @@ addEventListener('pointerup', () => box.classList.remove('down')); addEventListe
 R.addEventListener('pointerleave', () => { show(false); release(); }); addEventListener('blur', () => { show(false); release(); });
 addEventListener('keydown', (e) => { if (e.key === 'Tab') show(false); }); // keyboard users see the focus ring, not a parked cursor
 new MutationObserver(() => { if (!on()) { show(false); release(); } }).observe(R, { attributes: true, attributeFilter: ['data-motion', 'data-quality'] });
+// The cursor choice (the dashboard lists it). Saved in localStorage 'cursor'.
+export const CURSORS = ['sun', 'headlight', 'parol', 'plain'];
+export const getCursor = () => { try { const c = localStorage.getItem('cursor'); return c && CURSORS.includes(c) ? c : 'sun'; } catch { return 'sun'; } };
+export const setCursor = (name: string) => { if (!CURSORS.includes(name)) return; try { localStorage.setItem('cursor', name); } catch { /* lasts for this visit */ } R.dataset.cursor = name; };

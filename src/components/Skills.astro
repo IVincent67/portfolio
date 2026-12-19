@@ -13,8 +13,8 @@ const name = (id: string) => jobs.find((j) => j.id === id)!.company;
       {skills.map((s, i) => (
         <div class="sp" role="tabpanel" id={`p${i}`} aria-labelledby={`t${i}`} data-on={i === 0 ? '' : undefined}>
           <h3>{s.name}</h3>
-          <p>{s.text}</p>
-          <p class="used">Used at</p>
+          <p>{s.talk}</p>
+          <p class="used">{profile.usedLabel}</p>
           <p class="at">{s.jobs.map((id) => <a href={`#job-${id}`} data-job={id}>{name(id)}</a>)}</p>
         </div>
       ))}
@@ -26,7 +26,7 @@ const name = (id: string) => jobs.find((j) => j.id === id)!.company;
     <div class="grab"><i></i></div>
     <h3 id="sheet-t"></h3>
     <p id="sheet-x"></p>
-    <p class="used">Used at</p>
+    <p class="used">{profile.usedLabel}</p>
     <p class="at" id="sheet-at"></p>
     <button class="btn alt" type="button" data-close>Close</button>
   </div>

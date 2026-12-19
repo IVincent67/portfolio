@@ -7,7 +7,7 @@ import { profile, education } from '../data/profile';
   <dl>
     <div class="rv"><dt>Education</dt><dd><strong>{education.school}</strong>{education.degree}. Graduated {education.year}.</dd></div>
     <div class="rv"><dt>Languages</dt><dd><strong>{profile.languages.join(' and ')}</strong></dd></div>
-    <div class="rv"><dt>Based in</dt><dd><strong>{profile.location}</strong>It’s <b id="clk-m">--:--</b> there and <b id="clk-v">--:--</b> where you are.</dd></div>
+    <div class="rv"><dt>Based in</dt><dd><strong>{profile.location}</strong><span class="now"><span data-clock="greet"></span>. It’s <b><time data-clock="time"></time></b> here in Rizal. <span data-clock="diff"></span><br /><time data-clock="date"></time></span></dd></div>
   </dl>
-  <p class="rv"><a class="btn alt" href="/cv/">Read the full CV</a></p>
+  <p class="rv"><a class="btn alt" href="/cv/">Read my full CV</a></p>
 </section>

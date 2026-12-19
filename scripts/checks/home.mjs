@@ -1,4 +1,4 @@
-import { b, close, done, existsSync, join, ok, open, blocked, overlaps, shotDiff, readFileSync, walk, DIST } from './kit.mjs';
+import { b, close, done, existsSync, join, ok, open, blocked, overlaps, shotDiff, readFileSync, walk, DIST, ctl } from './kit.mjs';
 { const p = await open('/'); await p.waitForTimeout(3500);
   ok('home: no script errors', !p.errs.length, p.errs); ok('home: backdrop is moving', await shotDiff(p, 500));
   ok('home: h1 is the full name', (await p.getAttribute('h1', 'aria-label')) === 'Ian Vincent Geyrozaga');
@@ -12,7 +12,7 @@ import { b, close, done, existsSync, join, ok, open, blocked, overlaps, shotDiff
   const before = await p.textContent('#steps li:first-child .tx'); const li = await p.locator('#steps li').first().boundingBox(); await p.mouse.move(li.x + 60, li.y + 20); await p.mouse.down(); await p.mouse.move(li.x + 60, li.y + 170, { steps: 12 }); await p.mouse.up(); ok('game: dragging moves a step', before !== (await p.textContent('#steps li:first-child .tx')));
   for (let g = 0; g < 30; g++) { const o = await p.$$eval('#steps li', (l) => l.map((x) => +x.dataset.n)); const i = o.findIndex((v, k) => k && v < o[k - 1]); if (i < 0) break; await p.locator('#steps li').nth(i).locator('[data-d="-1"]').click(); }
   await p.click('#check'); ok('game: the right order wins', /Standardized/.test(await p.textContent('#score')), await p.textContent('#score'));
-  await p.click('#theme'); await p.reload(); ok('theme: choice survives a reload', (await p.getAttribute('html', 'data-theme')) === 'day'); await p.click('#theme');
+  await ctl(p, '#theme'); await p.reload(); ok('theme: choice survives a reload', (await p.getAttribute('html', 'data-theme')) === 'day'); await ctl(p, '#theme');
   await p.click('#send'); ok('form: empty form explains itself', await p.locator('#err').isVisible());
   await p.fill('#f-name', 'Test'); await p.fill('#f-email', 'nope'); await p.fill('#f-msg', 'Hi'); await p.click('#send'); ok('form: bad email is caught', /valid email/.test(await p.textContent('#err')));
   let body; await p.route('**/api.emailjs.com/**', (r) => { body = r.request().postDataJSON(); r.fulfill({ status: 200, body: 'OK' }); }); await p.evaluate(() => Object.defineProperty(navigator, 'webdriver', { get: () => false })); await p.fill('#f-email', 'a@b.co'); await p.click('#send'); await p.waitForTimeout(900);

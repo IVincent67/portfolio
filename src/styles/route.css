@@ -33,9 +33,10 @@ a.slot[href]:hover .ring{background:#2A103812}
 @keyframes thump{0%{transform:rotate(var(--r,0deg)) scale(1.5);opacity:0}55%{transform:rotate(var(--r,0deg)) scale(.94);opacity:.94}78%{transform:rotate(var(--r,0deg)) scale(1.03)}100%{transform:rotate(var(--r,0deg)) scale(1);opacity:.94}}
 @media(max-width:430px){.ring{width:84px;height:84px}.tk-top{padding-inline:1.1rem}.tk-body{padding-inline:.5rem}.tk-stub{padding-inline:1.1rem}}
 
-/* the small toast: bottom of the screen, above any tab bar, never in the way of a tap */
+/* the small toast: bottom of the screen on desktop. On phones route.ts puts it just under the header, small, and never over a control. */
 .toast{position:fixed;left:50%;bottom:1.4rem;z-index:60;transform:translate(-50%,12px);opacity:0;pointer-events:none;background:#FFF1DC;color:#2A1038;border:2px solid #2A1038;border-radius:99px;padding:.5rem 1.1rem;font-weight:750;font-size:1rem;line-height:1.3;max-width:calc(100vw - 1.6rem);transition:opacity .25s,transform .35s cubic-bezier(.16,1,.3,1);visibility:hidden}
 .toast[data-show]{opacity:1;transform:translate(-50%,0);visibility:visible}
 @media(max-width:820px){.toast{bottom:calc(5.6rem + env(safe-area-inset-bottom,0px))}}
 html[data-motion=calm] .toast,html[data-gentle] .toast{transition:opacity .2s}
 html[data-motion=calm] .toast{transition:none}
+@media(max-width:699px),(max-height:499px){.toast{bottom:auto;top:4.6rem;transform:translate(-50%,-8px);padding:.25rem .8rem;font-size:.88rem;border-width:1.5px}.toast[data-show]{transform:translate(-50%,0)}}

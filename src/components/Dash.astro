@@ -1,0 +1,41 @@
+---
+import '../styles/dash.css';
+const keys = [['Right arrow, held', 'Drive'], ['Left arrow, held', 'Reverse'], ['H', 'Horn'], ['L', 'Headlights'], ['C', 'Controls'], ['?', 'This list']];
+const ticks = Array.from({ length: 9 }, (_, i) => { const a = ((-120 + i * 30) * Math.PI) / 180; return `M${(50 + 38 * Math.sin(a)).toFixed(1)} ${(50 - 38 * Math.cos(a)).toFixed(1)}L${(50 + 45 * Math.sin(a)).toFixed(1)} ${(50 - 45 * Math.cos(a)).toFixed(1)}`; }).join('');
+---
+<button class="wheel" id="wheel" type="button" aria-label="Controls" aria-haspopup="dialog" aria-controls="dash">
+  <svg viewBox="0 0 48 48" width="30" height="30" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" aria-hidden="true" focusable="false"><circle cx="24" cy="24" r="19"/><circle cx="24" cy="24" r="4" fill="currentColor"/><path d="M5 24h15M28 24h15M24 28v15"/></svg>
+</button>
+<div class="dash" id="dash" role="group" aria-label="Dashboard" data-sheet>
+  <button class="grab" type="button" data-close aria-label="Close controls"><i></i></button>
+  <div class="head">
+    <svg class="dial m" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><circle cx="50" cy="50" r="48" class="rim"/><path d={ticks} class="tk"/><path class="nd" id="needle" d="M50 54L50 17"/><circle cx="50" cy="50" r="6" class="hub"/></svg>
+    <p class="lcd"><time data-clock="time"></time><span class="x m"><time data-clock="date"></time><span data-clock="diff"></span></span></p>
+  </div>
+  <button class="k m" id="rev" type="button" aria-label="Reverse, hold to drive back">Reverse</button>
+  <button class="k m" id="prev" type="button">Previous stop</button>
+  <button class="k gas" id="gas" type="button" aria-label="Gas, hold to drive">Gas</button>
+  <button class="k m" id="next" type="button">Next stop</button>
+  <button class="k horn" id="honk" type="button">Horn</button>
+  <button class="k m" id="lights" type="button" aria-pressed="false">Headlights</button>
+  <button class="k m" id="theme" type="button" aria-label="Sky: Sunset. Change to Day"><span class="pre">Sky: </span><span>Sunset</span></button>
+  <button class="k m" id="party" type="button">Fireworks</button>
+  <button class="k m" id="motion" type="button">Motion on</button>
+  <button class="k m" id="route-open" type="button">Route card</button>
+  <button class="k m" id="keys-open" type="button" aria-haspopup="dialog">Keys</button>
+  <button class="k m" id="sc" type="button" role="switch" aria-checked="true">Single-key shortcuts</button>
+  <div class="curs m" role="group" aria-label="Cursor">
+    <span aria-hidden="true">Cursor</span>
+    <button class="k" type="button" data-cur="sun" aria-pressed="true">Sun</button><button class="k" type="button" data-cur="headlight" aria-pressed="false">Headlight</button><button class="k" type="button" data-cur="parol" aria-pressed="false">Parol</button><button class="k" type="button" data-cur="plain" aria-pressed="false">Plain</button>
+  </div>
+  <button class="k fold" id="fold" type="button" aria-expanded="false">More controls</button>
+</div>
+<div class="gut gl"><button class="gb" type="button" data-act="rev" aria-label="Reverse, hold to drive back">Rev</button><button class="gb" type="button" data-act="prev" aria-label="Previous stop">Prev</button></div>
+<div class="gut gr"><button class="gb gas" type="button" data-act="gas" aria-label="Gas, hold to drive">Gas</button><button class="gb" type="button" data-act="next" aria-label="Next stop">Next</button><button class="gb" type="button" data-act="horn" aria-label="Horn">Horn</button></div>
+<dialog id="keys" class="pop" aria-labelledby="keys-h">
+  <div class="pop-in panel">
+    <h2 id="keys-h">Keys</h2>
+    <ul class="kl">{keys.map(([k, t]) => <li><kbd>{k}</kbd> <span>{t}</span></li>)}</ul>
+    <div class="pop-act"><button class="btn sm alt" type="button" data-close>Close</button></div>
+  </div>
+</dialog>
