@@ -1,0 +1,28 @@
+---
+import '@fontsource-variable/anybody/standard.css';
+import '@fontsource-variable/atkinson-hyperlegible-next';
+import '../styles/tokens.css';
+import '../styles/base.css';
+import { profile } from '../data/profile';
+interface Props { title?: string; description?: string; }
+const { title = `${profile.brand} | ${profile.name}`, description = `${profile.role}. ${profile.intro}` } = Astro.props;
+---
+<!doctype html>
+<html lang="en" data-theme="sunset">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <script is:inline>
+      document.documentElement.classList.add('js');
+      try { var t = localStorage.getItem('theme'); if (t === 'day' || t === 'sunset') document.documentElement.dataset.theme = t; } catch (e) {}
+    </script>
+    <slot name="head" />
+  </head>
+  <body>
+    <slot />
+  </body>
+</html>

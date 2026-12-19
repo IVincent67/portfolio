@@ -1,0 +1,9 @@
+public/
+design/
+src/components/Scene.astro
+qa/
+.astro/
+.claude/
+*.md
+package.json
+package-lock.json

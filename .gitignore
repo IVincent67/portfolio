@@ -1,0 +1,22 @@
+node_modules/
+dist/
+.astro/
+.wrangler/
+.env
+.env.*
+!.env.example
+graphify-out/
+qa/
+# Working files, kept off the public repo
+BRIEF.md
+design/
+START_HERE.md
+NOTES.md
+CLAUDE.md
+.claude/
+
+# Private source files (contain contact details)
+IAN VINCENT GEYROZAGA - CV.pdf
+IanPortfolio_Kit_v3.zip
+IV_Design_Preview.html
+start_here.md
