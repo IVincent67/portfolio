@@ -24,7 +24,7 @@ main,header{position:relative;z-index:1}
 /* header */
 header{position:absolute;z-index:3;inset:0 0 auto;padding:1.4rem 0}header .wrap{display:flex;align-items:center;gap:1rem}
 .brand{display:flex;align-items:center;gap:.7rem;min-height:44px;text-decoration:none;color:var(--ink)}.brand svg{display:block;width:auto}.brand .mk{height:44px}.brand .wm{height:24px}
-.sp{flex:1}nav{display:flex;gap:.2rem}nav a{display:inline-flex;align-items:center;min-height:44px;padding:0 .8rem;text-decoration:none;border-radius:99px;background:#0000}nav a:hover{text-decoration:underline;text-underline-offset:.25em}
+.sp{flex:1}nav{display:flex;gap:.2rem}nav a{display:inline-flex;align-items:center;min-height:44px;padding:0 .8rem;text-decoration:none;border-radius:99px;background:#0000}nav a:hover,nav a[aria-current]{text-decoration:underline;text-underline-offset:.25em}
 .tog{background:var(--panel);color:var(--ink);border:1px solid var(--rule);min-height:44px;padding:0 1.1rem;border-radius:99px;white-space:nowrap}
 .btn{display:inline-flex;align-items:center;min-height:52px;padding:0 1.6rem;border-radius:99px;border:2px solid var(--btn);background:var(--btn);color:var(--btnink);font-weight:750;text-decoration:none;cursor:pointer}.btn.alt{background:var(--panel);border-color:var(--panel);color:var(--ink)}.btn.sm{min-height:44px;padding:0 1.2rem}
 /* hero */
