@@ -1,0 +1,14 @@
+/* Header and menu. Desktop shows the links; everything narrower moves them into the menu. */
+.top{position:fixed;z-index:20;top:.8rem;left:0;right:0;inset:.8rem 0 auto;width:min(1220px,100% - 1.6rem);margin:auto;display:flex;align-items:center;gap:1rem;background:var(--panel);border:1px solid var(--rule);border-radius:18px;padding:.45rem .55rem .45rem .7rem}
+.brand{display:flex;align-items:center;gap:.6rem;min-height:44px;color:var(--ink);text-decoration:none}.brand svg{display:block;width:auto}.brand .mk{height:38px;border-radius:8px}.brand .wm{height:21px}
+.links{display:none;margin-left:auto}.links a{display:flex;align-items:center;min-height:44px;padding:0 .75rem;text-decoration:none;position:relative}.links a:after{content:"";position:absolute;left:.75rem;right:.75rem;bottom:.45rem;height:3px;border-radius:3px;background:var(--btn);transform:scaleX(0);transform-origin:left;transition:transform .3s}.links a:hover:after,.links a[aria-current]:after{transform:none}
+.tools{display:flex;gap:.45rem;margin-left:auto}.tools .chip{padding:0 .85rem}
+.drawer{position:absolute;right:0;top:calc(100% + .5rem);width:min(17rem,100%);max-height:calc(100vh - 5.6rem);max-height:calc(100dvh - 5.6rem);overflow-y:auto;overscroll-behavior:contain;background:var(--ground);border:1px solid var(--rule);border-radius:16px;padding:.5rem;display:grid;gap:.1rem}.drawer[hidden]{display:none}
+.drawer a,.drawer button{display:flex;align-items:center;min-height:48px;padding:0 1rem;border:0;border-radius:10px;background:none;text-align:left;text-decoration:none;font-weight:600;color:var(--ink)}.drawer a:hover,.drawer button:hover{background:var(--lift)}
+.dsec{display:grid;padding-bottom:.35rem;margin-bottom:.35rem;border-bottom:1px solid var(--rule)}
+.dmo:empty{display:none}.dmo{border-top:1px solid var(--rule);margin-top:.35rem;padding-top:.35rem}.drawer .dmo .chip{width:100%;justify-content:flex-start;min-height:48px;border:0;border-radius:10px;background:none;font-weight:600;padding:0 1rem}
+@media (min-width:1181px) and (min-height:500px){.links{display:flex}.tools{margin-left:0}.dsec{display:none}}
+@media (max-width:699px),(max-height:499px){.hcontact,.brand .wm{display:none}.tools .chip{padding:0 .75rem}.top{gap:.5rem}.pre{display:none}}
+@media (max-width:379px){.tools .chip{padding:0 .6rem;font-size:1rem}.tools{gap:.3rem}}
+@media (min-width:1921px){.top{width:min(1500px,100% - 1.6rem)}}
+#theme .pre{margin-right:.3em}

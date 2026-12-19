@@ -1,5 +1,6 @@
 ---
 import { skills, jobs, profile } from '../data/profile';
+import '../styles/skills.css';
 const name = (id: string) => jobs.find((j) => j.id === id)!.company;
 ---
 <section class="wrap panel" id="skills" aria-labelledby="skills-h">
@@ -20,3 +21,13 @@ const name = (id: string) => jobs.find((j) => j.id === id)!.company;
     </div>
   </div>
 </section>
+<dialog id="sheet" data-sheet aria-labelledby="sheet-t">
+  <div class="sh">
+    <div class="grab"><i></i></div>
+    <h3 id="sheet-t"></h3>
+    <p id="sheet-x"></p>
+    <p class="used">Used at</p>
+    <p class="at" id="sheet-at"></p>
+    <button class="btn alt" type="button" data-close>Close</button>
+  </div>
+</dialog>

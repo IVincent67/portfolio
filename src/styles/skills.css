@@ -1,0 +1,12 @@
+/* Skills: signs and a panel on tablet and desktop, a bottom sheet on phones. */
+#sheet{padding:0;border:0;background:var(--ground);color:var(--ink);text-align:left;transition:transform .2s}
+#sheet[open]{display:block;position:fixed;top:auto;right:0;bottom:0;left:0;margin:0;width:100%;max-width:100%;height:auto;max-height:70vh;max-height:70dvh;overflow:hidden;border-radius:22px 22px 0 0;border-top:3px solid var(--amber);box-shadow:0 -12px 40px #0006}
+#sheet::backdrop{background:#10052399}
+#sheet.poly[open]{box-shadow:0 0 0 100vmax #10052399}
+#sheet .sh{max-height:70vh;max-height:70dvh;overflow-y:auto;overscroll-behavior:contain;padding:0 1.3rem 1.2rem;padding-bottom:calc(1.2rem + env(safe-area-inset-bottom))}
+#sheet .grab{height:34px;display:grid;place-items:center}#sheet .grab i{display:block;width:46px;height:5px;border-radius:5px;background:var(--rule)}
+#sheet h3{font-size:1.7rem;margin:0 0 .6rem;padding-bottom:.2rem}
+#sheet p{font-size:1.06rem}#sheet .used{margin-top:1rem;color:var(--muted);font-size:1rem}
+#sheet .btn{width:100%;margin-top:.8rem}
+[data-motion=full] #sheet[open]{animation:shup .3s cubic-bezier(.16,1,.3,1)}
+@keyframes shup{from{transform:translateY(100%)}}

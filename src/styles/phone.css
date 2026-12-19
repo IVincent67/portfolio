@@ -1,0 +1,75 @@
+/* Phone layout: narrow screens and low landscape. Tab bar, swipe drive, compact sections. */
+#tabbar{display:none}
+@media (max-width:699px),(max-height:499px){
+  :root{--tab:56px}
+  html{scroll-padding-bottom:calc(var(--tab) + 1rem);scroll-padding-bottom:calc(var(--tab) + 1rem + env(safe-area-inset-bottom))}
+  #tabbar{display:flex;position:fixed;z-index:18;left:0;right:0;bottom:0;background:var(--ground);border-top:1px solid var(--rule);padding:0 .2rem;padding-bottom:env(safe-area-inset-bottom)}
+  #tabbar a{flex:1 1 0;min-width:0;min-height:var(--tab);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:.78rem;font-weight:700;line-height:1.1;text-decoration:none;color:var(--muted);position:relative}
+  #tabbar a[aria-current]{color:var(--ink)}#tabbar a[aria-current] svg{color:var(--btn)}[data-theme=day] #tabbar a[aria-current] svg{color:var(--btn)}
+  #tabbar a[aria-current]:before{content:"";position:absolute;top:0;left:24%;right:24%;height:3px;border-radius:0 0 3px 3px;background:var(--amber)}
+  html.kb #tabbar,html.kb .ask{display:none}
+  .foot{padding-bottom:calc(1.4rem + var(--tab));padding-bottom:calc(1.4rem + var(--tab) + env(safe-area-inset-bottom))}
+  .ask{bottom:calc(var(--tab) + .7rem);bottom:calc(var(--tab) + .7rem + env(safe-area-inset-bottom))}
+
+  /* hero */
+  .hero{align-items:flex-start;padding:6.4rem 0 16vh;padding:6.4rem 0 16svh}
+  .hero h1{font-size:12.9vw}
+  .role{font-size:1.2rem;margin-top:.8rem}.lead{font-size:1.08rem;margin-bottom:1.2rem}
+  .hero .row{display:grid;grid-template-columns:1fr 1fr;gap:.6rem}.hero .row .btn:first-child{grid-column:1/-1}
+  .hero .btn{white-space:normal;text-align:center;padding:.4rem .8rem;line-height:1.15}
+
+  /* stats: one wide line, then two */
+  .stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:.7rem;padding:8vh 0 3.5rem;padding:8svh 0 3.5rem}
+  .stat{padding:.8rem 1rem;border-bottom-width:5px}.stat strong{font-size:clamp(2rem,10vw,2.9rem)}
+  .stat:first-child{grid-column:1/-1;display:flex;align-items:baseline;gap:1rem}
+  .panel{margin-bottom:12vh;margin-bottom:12svh;border-radius:20px;padding:1.3rem 1.1rem}.contact{margin-bottom:10vh;margin-bottom:10svh}
+
+  /* drive: a sideways scroller of full-width boards, then the timeline, then free road */
+  html.js[data-motion=full] .drive{height:auto;min-height:100vh;min-height:100svh;padding:.6rem 0 24vh;padding:.6rem 0 24svh}
+  html.js[data-motion=full] .pin{position:static;height:auto;overflow:visible;padding:0}
+  html.js[data-motion=full] .drive h2{margin-bottom:.8rem}
+  html.js[data-motion=full] .boards{position:relative;left:auto;right:auto;top:auto;display:flex;gap:1.2rem;overflow-x:auto;margin:0;padding:.2rem 1.2rem .6rem;scroll-snap-type:x mandatory;scroll-padding:0 1.2rem;touch-action:pan-x pan-y;overscroll-behavior-x:contain;scrollbar-width:none}
+  html.js[data-motion=full] .boards::-webkit-scrollbar{display:none}
+  html.js[data-motion=full] .card{position:relative;left:auto;display:block;flex:0 0 100%;width:auto;min-width:0;scroll-snap-align:start;scroll-snap-stop:always;padding:1rem 1.1rem calc(.8rem + 52px);font-size:1rem;will-change:auto}
+  html.js[data-motion=full] .card h3{font-size:clamp(1.7rem,8vw,2.2rem);margin:.1rem 0 .2rem}
+  html.js[data-motion=full] .card .jrole{font-size:1.05rem}
+  html.js[data-motion=full] .card ul{margin-top:.6rem;gap:.35rem;padding-left:1.1rem}html.js[data-motion=full] .card li{line-height:1.35}
+  html.js[data-motion=full] .stops{display:flex;position:relative;left:auto;right:auto;bottom:auto;width:calc(100% - .6rem);margin:.6rem auto 0;padding:0}
+  html.js[data-motion=full] .stops button{flex:1 1 0;min-width:0}
+  html.js[data-motion=full] .stops span{font-size:.95rem;padding:0 .3rem}
+  .stops:before,.stops .fill{left:8%;right:8%}
+
+  /* skills: the signs open the sheet */
+  .signs{grid-template-columns:1fr;gap:0;margin-top:1.1rem}
+  html.js .tabp{display:none}
+  .sign{padding:.7rem .9rem;min-height:48px}
+
+  /* game */
+  .grip{display:block}
+  #steps li{display:grid;grid-template-columns:auto 1fr auto;grid-template-areas:"n t t" "g g m";gap:.4rem .7rem;align-items:center;padding:.6rem .7rem .7rem .9rem}
+  #steps li:before{grid-area:n}.tx{grid-area:t}.grip{grid-area:g;width:auto;height:48px;margin:0;border:1px solid var(--rule);border-radius:10px;background-color:var(--ground)}.mv{grid-area:m}
+  .mv{gap:.4rem}.mv button{width:48px;height:48px}
+
+  /* contact */
+  .fld input,.fld textarea{font-size:max(16px,1rem)}
+  html.kb #send{position:fixed;z-index:25;left:.8rem;right:.8rem;bottom:.6rem;bottom:calc(var(--kb,0px) + .6rem);width:auto}
+  html.kb #form{padding-bottom:4.4rem}html.kb{scroll-padding-bottom:5.5rem}
+}
+@media (max-width:359px){
+  .hero h1{font-size:12.6vw}.stats{grid-template-columns:1fr}.stat{display:flex;align-items:baseline;gap:.8rem}
+}
+/* low landscape: the tab bar shrinks to one line, hero and boards go two-column */
+@media (max-height:499px){
+  :root{--tab:48px}
+  #tabbar a{flex-direction:row;gap:.4rem;font-size:.85rem}
+}
+@media (max-height:499px) and (min-width:600px){
+  .hero{min-height:0;padding:4.8rem 0 2.5rem}.hero .wrap{display:grid;grid-template-columns:auto 1fr;column-gap:2.4rem;align-items:center}
+  .hero h1{grid-row:1/span 3;font-size:min(8vw,19vh)}.role{margin-top:0}.lead{margin-bottom:.7rem;font-size:1rem}.hero .btn{min-height:44px}.hero .row{display:flex}.hero .row .btn:first-child{grid-column:auto}
+  html.js[data-motion=full] .drive{min-height:0;padding-bottom:30vh}.drive h2{font-size:1.7rem}
+  html.js[data-motion=full] .card{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,8fr);column-gap:1.4rem;align-items:start;padding:.7rem 1.2rem}
+  html.js[data-motion=full] .card>ul{grid-column:2;grid-row:1/span 3;margin-top:.1rem}
+  html.js[data-motion=full] .card h3{font-size:1.8rem}
+  html.js[data-motion=full] .stops button{min-height:56px}html.js[data-motion=full] .drive h2{margin-bottom:.5rem}.top{top:.4rem}
+  .stats{padding-top:2rem}
+}

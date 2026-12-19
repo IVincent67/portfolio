@@ -11,6 +11,9 @@ import About from '../components/About.astro';
 import Contact from '../components/Contact.astro';
 import Footer from '../components/Footer.astro';
 import Intro from '../components/Intro.astro';
+import Tabbar from '../components/Tabbar.astro';
+import '../styles/skills.css';
+import '../styles/phone.css';
 ---
 <Base>
   <PersonLd slot="head" />
@@ -20,5 +23,6 @@ import Intro from '../components/Intro.astro';
   <Header />
   <main id="main"><Hero /><Drive /><Stats /><Skills /><Game /><About /><Contact /></main>
   <Footer />
+  <Tabbar />
   <script>import '../scripts/main';</script>
 </Base>

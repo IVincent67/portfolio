@@ -11,10 +11,4 @@
   .js[data-motion=full] .card .jrole{font-size:1.02rem}
 }
 .jnote{font-size:max(15px,.85em)}
-/* Phones keep the current layout for now, only tighter so four bullets fit. */
-@media(max-width:700px){
-  .js[data-motion=full] .card{padding:.8rem 1rem}
-  .js[data-motion=full] .card h3{font-size:1.75rem;margin:.05rem 0 .1rem}
-  .js[data-motion=full] .card,.js[data-motion=full] .card .jrole{font-size:.95rem}
-  .js[data-motion=full] .card ul{margin-top:.4rem;gap:.15rem;padding-left:1rem}.card li{line-height:1.25}
-}
+@media(min-width:1921px){.js[data-motion=full] .card{width:min(1000px,100vw - 2.4rem);left:calc(50% - min(500px,50vw - 1.2rem))}}

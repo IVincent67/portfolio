@@ -11,3 +11,5 @@ export const store = {
   get(k: string) { try { return localStorage.getItem(k); } catch { return null; } },
   set(k: string, v: string) { try { localStorage.setItem(k, v); } catch { /* storage blocked: lasts for this visit only */ } },
 };
+// The phone layout: narrow screens and low landscape. Tablet and desktop use the pinned drive.
+export const phone = matchMedia('(max-width: 699px), (max-height: 499px)');

@@ -9,6 +9,7 @@
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
+    "preview:devices": "node scripts/preview-devices.mjs",
     "assets": "npm run build && node scripts/make-assets.mjs && npm run build",
     "qa": "node scripts/qa.mjs",
     "deploy": "npm run build && npm run qa && wrangler deploy"
