@@ -11,8 +11,10 @@ import Process from '../components/Process.astro';
 import Background from '../components/Background.astro';
 import Contact from '../components/Contact.astro';
 import Footer from '../components/Footer.astro';
+import PersonLd from '../components/PersonLd.astro';
 ---
 <Base>
+  <PersonLd slot="head" />
   <a class="skip" href="#main">Skip to content</a>
   <Scene />
   <Header />
@@ -27,4 +29,5 @@ import Footer from '../components/Footer.astro';
     <Contact />
   </main>
   <Footer />
+  <script>import "../scripts/main";</script>
 </Base>

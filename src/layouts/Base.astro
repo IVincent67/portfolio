@@ -20,6 +20,12 @@ const { title = `${profile.brand} | ${profile.name}`, description = `${profile.r
       document.documentElement.classList.add('js');
       try { var t = localStorage.getItem('theme'); if (t === 'day' || t === 'sunset') document.documentElement.dataset.theme = t; } catch (e) {}
     </script>
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:image" content={new URL('/share.png', Astro.site).href} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="canonical" href={new URL(Astro.url.pathname, Astro.site).href} />
     <slot name="head" />
   </head>
   <body>

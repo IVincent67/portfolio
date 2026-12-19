@@ -1,0 +1,43 @@
+---
+import Base from '../layouts/Base.astro';
+import PersonLd from '../components/PersonLd.astro';
+import { inlineSvg } from '../lib/svg';
+import { profile, services, experience, education } from '../data/profile';
+const word = inlineSvg('ivincent-wordmark.svg', 'cvwm');
+const M = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const fmt = (d: string) => { const [y, m] = d.split('-'); return `${M[+m - 1]} ${y}`; };
+---
+<Base title={`CV | ${profile.name}`}>
+  <PersonLd slot="head" />
+  <meta slot="head" name="robots" content="index,follow" />
+  <main class="cv" id="main">
+    <div class="cvbar"><a href="/">Back to site</a><button class="btn sm" id="print" type="button">Print or save as PDF</button></div>
+    <header class="cvh">
+      <Fragment set:html={word} />
+      <h1>{profile.name}</h1>
+      <p>{profile.role}</p>
+      <p class="small">{profile.location} · {profile.languages.join(', ')} · <a href={profile.linkedin} rel="noopener">LinkedIn</a></p>
+    </header>
+    <section><h2>Profile</h2><p>{profile.intro}</p></section>
+    <section><h2>What I can take on</h2><ul>{services.map((s) => <li><strong>{s.title}.</strong> {s.text}</li>)}</ul></section>
+    <section><h2>Experience</h2>
+      {experience.map((e) => (
+        <article><h3>{e.role}</h3><p class="co">{e.company} · {fmt(e.start)} to {e.end ? fmt(e.end) : 'now'}</p><p>{e.text}</p></article>
+      ))}
+    </section>
+    <section><h2>Education</h2><p>{education.degree}, {education.school}, {education.year}</p></section>
+  </main>
+  <script>document.getElementById('print')?.addEventListener('click', () => window.print());</script>
+</Base>
+<style is:global>
+  body{background:var(--ground)}
+  .cv{max-width:820px;margin:0 auto;padding:1.5rem 1.25rem 4rem}
+  .cvbar{display:flex;justify-content:space-between;align-items:center;gap:1rem;margin-bottom:2rem}.cvbar a{display:inline-flex;align-items:center;min-height:44px}
+  .cvh{margin-bottom:2rem}.cvwm{height:26px;width:auto;margin-bottom:1.2rem;display:block}.cvh h1{font-size:clamp(2rem,6vw,3.4rem);margin-bottom:.4rem}
+  .cv section{margin-bottom:2rem}.cv h2{font-size:1.5rem;margin-bottom:.8rem}.cv h3{font:850 1.15rem/1.2 var(--head);font-stretch:105%}
+  .cv article{margin-bottom:1.1rem}.cv .co{color:var(--muted);font-weight:700}.cv ul{padding-left:1.2rem;display:grid;gap:.4rem}
+  @media print{
+    :root,[data-theme=day],[data-theme=sunset]{--ground:#fff;--ink:#111;--muted:#444;--pink:#111;--rule:#bbb}
+    body{font-size:11pt}.cvbar,.skip{display:none}.cv{padding:0}.cv article{break-inside:avoid}
+  }
+</style>

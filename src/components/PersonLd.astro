@@ -1,0 +1,15 @@
+---
+import { profile } from '../data/profile';
+const ld = {
+  '@context': 'https://schema.org',
+  '@type': 'Person',
+  name: profile.name,
+  alternateName: profile.brand,
+  jobTitle: profile.role,
+  url: Astro.site?.href,
+  sameAs: [profile.linkedin],
+  knowsLanguage: profile.languages,
+  address: { '@type': 'PostalAddress', addressRegion: 'Rizal', addressCountry: 'PH' },
+};
+---
+<script type="application/ld+json" set:html={JSON.stringify(ld)} />
