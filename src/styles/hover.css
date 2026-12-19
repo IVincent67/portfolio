@@ -1,0 +1,73 @@
+/* Hover effects and the custom cursor. Works with src/scripts/hover.ts */
+.lt{display:inline-block;transition:transform .45s cubic-bezier(.16,1,.3,1),color .3s}
+.btn,.chip{position:relative;transition:translate .35s cubic-bezier(.16,1,.3,1),transform .25s cubic-bezier(.16,1,.3,1),background .2s,border-color .25s,color .2s}
+
+@media (hover:hover) and (pointer:fine){
+  /* buttons: a small sun rises behind the label */
+  .btn,.chip{overflow:hidden;isolation:isolate}
+  .btn:before,.chip:before{content:"";position:absolute;z-index:-1;left:var(--hx,50%);top:100%;width:20rem;height:20rem;margin-left:-10rem;border-radius:50%;background:radial-gradient(circle,#FFE3A3 0 22%,#FFB04A 55%);transform:translateY(0) scale(.2);transition:transform .55s cubic-bezier(.16,1,.3,1)}
+  .btn:not(:disabled):hover:before,.chip:hover:before{transform:translateY(-58%) scale(1)}
+  .btn:not(:disabled):hover,.chip:hover{color:#2A1038;border-color:#FFB04A}
+
+  /* menu: road markings slide under the link */
+  .links a:after{background:repeating-linear-gradient(90deg,var(--amber) 0 12px,#0000 12px 20px)}
+  [data-theme=day] .links a:after{background-image:repeating-linear-gradient(90deg,var(--btn) 0 12px,#0000 12px 20px)}
+  [data-motion=full] .links a:hover:after{animation:road .5s linear infinite}
+  .brand .mk circle{transition:transform .5s cubic-bezier(.34,1.7,.5,1)}.js[data-motion=full]:not([data-gentle]) .brand:hover .mk circle{transform:translateY(-7px)}
+
+  /* hero letters */
+  .hero h1 .lt:hover{color:var(--amber)}.js[data-motion=full]:not([data-gentle]) .hero h1 .lt:hover{transform:translateY(-.05em) rotate(-3deg)}
+  .hero h1 .lt:hover+.lt,.hero h1 .lt:has(+.lt:hover){color:#FF8FB4}
+  [data-theme=day] .hero h1 .lt:hover{color:var(--btn)}
+
+  /* boards, stats and panels: a headlight follows the pointer */
+  .face:after,.stat:after,.panel:not(.pop-in):after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;transition:opacity .35s;background:radial-gradient(22rem circle at var(--hx,50%) var(--hy,50%),#FFD27A30,#0000 70%)}
+  .panel:not(.pop-in){position:relative}.face:hover:after,.stat:hover:after,.panel:hover:after{opacity:1}
+  .card .face:hover{border-color:var(--amber)}.stat strong{transition:color .3s}.stat:hover strong{color:var(--amber)}.stat:nth-child(2):hover strong{color:var(--pink)}.stat:nth-child(3):hover strong{color:var(--sea)}
+  [data-theme=day] .stat:nth-child(1):hover strong{color:var(--btn)}
+  .card li{transition:translate .35s cubic-bezier(.16,1,.3,1)}[data-motion=full] .card li:hover{translate:8px 0}.card li::marker{color:var(--amber)}
+
+  .flipb,.flipback{position:relative;overflow:hidden}.flipb:hover,.flipback:hover{background:var(--amber);color:#2A1038}
+  .drawer a,.drawer button,.slot .ring{transition:background .2s,color .2s,transform .3s cubic-bezier(.16,1,.3,1)}.js[data-motion=full]:not([data-gentle]) a.slot[href]:hover .ring{transform:rotate(var(--r,0deg)) scale(1.06)}
+  #tabbar a:hover{color:var(--ink)}
+
+  /* timeline stops */
+  .stops button:hover i{transform:scale(1.35);background:#2FD9C8}.stops button[aria-current]:hover i{transform:scale(1.6)}.stops span{transition:background .25s,color .25s}.stops button:hover span{background:#FFB04A;color:#2A1038}
+
+  /* skills: neon signs */
+  .sign:not([aria-selected=true]):hover{border-color:var(--amber);color:var(--amber);text-shadow:0 0 14px #FFB04A99}
+  .sign[aria-selected=true]{text-shadow:none}[data-theme=day] .sign:not([aria-selected=true]):hover{color:var(--btn);border-color:var(--btn);text-shadow:none}
+  .at a,.foot a,.ask a{transition:color .25s}.at a:hover,.foot a:hover{color:var(--amber)}[data-theme=day] .at a:hover{color:var(--btn)}
+
+  /* sorting game: the row under the pointer is caught in the headlights */
+  #steps li{position:relative;overflow:hidden}#steps li:after{content:"";position:absolute;z-index:0;inset:0;background:linear-gradient(90deg,#FFD27A40,#FFD27A00 70%);transform:translateX(-100%);transition:transform .5s cubic-bezier(.16,1,.3,1);pointer-events:none}
+  #steps li:hover:after{transform:none}#steps li:not(.ok):not(.no):hover{border-color:var(--amber)}.mv button{position:relative;z-index:1;transition:background .2s,color .2s,transform .3s cubic-bezier(.16,1,.3,1)}.mv button:hover{background:var(--amber);color:#2A1038}[data-motion=full] .mv button[data-d="-1"]:hover{transform:translateY(-2px)}[data-motion=full] .mv button[data-d="1"]:hover{transform:translateY(2px)}
+
+  /* form and CV */
+  .fld input,.fld textarea{transition:border-color .25s}.fld :is(input,textarea):hover{border-color:var(--amber)}.topics label:hover span{border-color:var(--sea)}
+  .paper article{transition:background .25s,border-color .25s}.paper article:before{transition:transform .35s cubic-bezier(.34,1.7,.5,1)}.paper article:hover{background:linear-gradient(90deg,#FFE9DD,#fff 85%);border-color:#FF4F8B}.paper article:hover:before{transform:scale(1.5)}
+}
+@keyframes road{to{background-position:20px 0}}
+
+/* cursor */
+.cur{display:none}
+@media (hover:hover) and (pointer:fine){
+  [data-cur] .cur{display:block;position:fixed;inset:0;z-index:60;pointer-events:none;contain:strict}
+  [data-cur]:not([data-curs=off]),[data-cur]:not([data-curs=off]) :is(body,a,button,label,summary,li,[role=tab],.topics input){cursor:none!important}
+  .cur i{position:absolute;left:0;top:0;display:block;border-radius:50%;will-change:transform}
+  .cur .cur-s{width:14px;height:14px;margin:-7px 0 0 -7px;background:#FFB04A;border:2px solid #2A1038;transition:width .2s,height .2s,margin .2s}
+  .cur .cur-r{width:0;height:0}
+  .cur .cur-r:before{content:"";position:absolute;width:38px;height:38px;left:-19px;top:-19px;border-radius:50%;border:2px solid #FF6C9E;outline:1px solid #2A103866;transition:transform .35s cubic-bezier(.16,1,.3,1),background .25s,border-color .25s}
+  .cur .cur-r b{position:absolute;left:20px;top:16px;transform:translateY(8px) scale(.7);transform-origin:0 0;opacity:0;transition:opacity .2s,transform .3s cubic-bezier(.16,1,.3,1);font:750 .92rem/1 var(--body);white-space:nowrap;background:#FFB04A;color:#2A1038;border-radius:99px;padding:.35rem .6rem}
+  .cur .cur-t{width:9px;height:9px;margin:-4.5px 0 0 -4.5px;background:#FFF3E6;opacity:.9;transition:opacity .3s}.cur .cur-t:nth-child(n+4){background:#FFB04A;opacity:.85}.cur .cur-t:nth-child(n+7){background:#2FD9C8;opacity:.8}
+  .cur.still .cur-t{opacity:0}
+  .cur[data-s=go] .cur-r:before{transform:scale(1.45);border-color:#FFB04A;background:#FFB04A26}.cur[data-s=go] .cur-s{width:8px;height:8px;margin:-4px 0 0 -4px}
+  .cur:is([data-s=grab],[data-s=sky]) .cur-r:before{border-color:#FFB04A}.cur[data-s=grab] .cur-r:before{transform:scale(1.25)}.cur:is([data-s=grab],[data-s=sky]) .cur-r b{opacity:1;transform:none}.cur[data-s=grab].down .cur-r:before{transform:scale(.8);background:#FFB04A55}
+  .cur[data-s=off]{visibility:hidden}.cur.down .cur-r:before{scale:.8}
+  .cur .cur-p{left:0;top:0;width:44px;height:44px;margin:-22px 0 0 -22px;border:3px solid #2FD9C8;animation:pop2 .5s ease-out forwards}@keyframes pop2{from{transform:scale(.3)}to{transform:scale(2);opacity:0}}
+}
+[data-gentle] .cur .cur-t{display:none}
+/* weak devices: color changes only, no extra layers */
+[data-quality=low] :is(.face,.stat,.panel,#steps li):after,[data-quality=low] :is(.btn,.chip):before{display:none}
+[data-quality=low] :is(.btn,.chip):hover{background:#FFB04A}[data-quality=low] :is(.btn,.chip,.lt,.card li,.fld input,.fld textarea,.mv button,.stat strong){transition:none}
+@media (forced-colors:active){.cur{display:none!important}}

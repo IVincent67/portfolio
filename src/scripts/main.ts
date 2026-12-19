@@ -22,13 +22,14 @@ const label = () => { motion.textContent = calm() ? 'Motion off' : 'Motion on'; 
 label();
 const setMotion = (m: 'full' | 'calm') => {
   store.set('motion', m); R.dataset.motion = m; delete R.dataset.ask;
-  if (m === 'full' && matchMedia('(prefers-reduced-motion: reduce)').matches) R.setAttribute('data-gentle', ''); else R.removeAttribute('data-gentle');
+  R.removeAttribute('data-gentle'); // an explicit choice beats the device setting
   label(); layout(); document.dispatchEvent(new Event('world:redraw'));
 };
 motion.addEventListener('click', () => setMotion(calm() ? 'full' : 'calm'));
 /* the one-time note on gentle devices: leaves after use, after Close, or after 8 seconds */
 const hideAsk = () => { delete R.dataset.ask; };
 $('#calm-now')?.addEventListener('click', () => setMotion('calm'));
+$('#play-full')?.addEventListener('click', () => setMotion('full'));
 $('#ask-x')?.addEventListener('click', hideAsk);
 if (R.dataset.ask) { const t = () => setTimeout(hideAsk, 8000); if (R.classList.contains('go') || !$('#intro')) t(); else document.addEventListener('intro:done', t, { once: true }); }
 

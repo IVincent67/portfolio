@@ -2,7 +2,7 @@
 // Timing checks run alone afterwards, so other groups can't slow them down. `npm run qa -- home cv` runs only those groups.
 import { spawn } from 'node:child_process';
 const SHARED = ['sizes', 'fit-small', 'fit-mid', 'fit-large', 'home', 'cv', 'motion', 'phone', 'keyboard', 'features', 'a11y', 'fallback', 'browsers', 'build', 'wording'];
-const ALONE = ['slow-cpu', 'lighthouse'];
+const ALONE = ['hover', 'slow-cpu', 'lighthouse'];
 const only = process.argv.slice(2), unknown = only.filter((n) => ![...SHARED, ...ALONE].includes(n));
 if (unknown.length) { console.error('No such group: ' + unknown.join(', ')); process.exit(1); }
 const want = (l) => l.filter((n) => !only.length || only.includes(n));

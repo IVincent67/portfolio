@@ -2,6 +2,7 @@
 import '@fontsource-variable/anybody/standard.css';
 import '@fontsource-variable/atkinson-hyperlegible-next';
 import '../styles/base.css';
+import '../styles/hover.css';
 import anybodyLatin from '@fontsource-variable/anybody/files/anybody-latin-standard-normal.woff2?url';
 import atkinsonLatin from '@fontsource-variable/atkinson-hyperlegible-next/files/atkinson-hyperlegible-next-latin-wght-normal.woff2?url';
 import { profile } from '../data/profile';
@@ -36,9 +37,10 @@ const { title = `${profile.brand} | ${profile.name}`, description = `${profile.n
         // Motion is on unless the visitor turned it off. Devices that ask for less get the gentle version.
         var m = get('motion'), sys = matchMedia('(prefers-reduced-motion: reduce)').matches;
         R.dataset.motion = m === 'calm' ? 'calm' : 'full';
-        if (sys && m !== 'calm') {
+        // Choosing "Motion on" yourself always means the full version.
+        if (sys && !m) {
           R.setAttribute('data-gentle', '');
-          if (!m && !get('told')) { R.dataset.ask = 'motion'; try { localStorage.setItem('told', '1'); } catch (e) {} }
+          if (!get('told')) { R.dataset.ask = 'motion'; try { localStorage.setItem('told', '1'); } catch (e) {} }
         }
         // Page change: skipped when motion is off. It must be inline, the event fires before module scripts run.
         addEventListener('pagereveal', function (e) { var v = e.viewTransition; if (!v) return; if (R.dataset.motion === 'calm') { v.skipTransition(); return; } if (!R.hasAttribute('data-gentle')) R.setAttribute('data-vt', ''); });
@@ -47,5 +49,5 @@ const { title = `${profile.brand} | ${profile.name}`, description = `${profile.n
     </script>
     <slot name="head" />
   </head>
-  <body><slot /></body>
+  <body><slot /><script>import '../scripts/hover';</script></body>
 </html>
