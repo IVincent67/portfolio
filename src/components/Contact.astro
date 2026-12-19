@@ -1,0 +1,20 @@
+---
+import { profile } from '../data/profile';
+---
+<section class="end" id="contact" aria-labelledby="contact-h">
+  <div class="wrap">
+    <form class="job" id="form" novalidate>
+      <h2 id="contact-h">What needs doing?</h2>
+      <p class="intro">Send a task or a question. I reply by email.</p>
+      <div class="fld"><label for="f-name">Your name</label><input id="f-name" name="from_name" autocomplete="name" required /></div>
+      <div class="fld"><label for="f-email">Your email</label><input id="f-email" name="reply_to" type="email" autocomplete="email" required /></div>
+      <div class="fld"><label for="f-handoff">Handoff (optional)</label><textarea id="f-handoff" name="handoff" rows="4"></textarea></div>
+      <div class="fld"><label for="f-msg">Message</label><textarea id="f-msg" name="message" rows="5" required></textarea></div>
+      <div class="hp" aria-hidden="true"><label>Leave empty<input name="website" tabindex="-1" autocomplete="off" /></label></div>
+      <p class="err" id="err" role="alert" hidden></p>
+      <div class="row"><button class="btn" id="send" type="submit">Send task</button><a class="btn alt" href={profile.linkedin} rel="noopener">LinkedIn</a></div>
+      <p class="small clocks">Manila <strong id="clk-m">--:--</strong> · You <strong id="clk-v">--:--</strong></p>
+    </form>
+  </div>
+</section>
+<div id="card" role="status" aria-live="polite"><div><h2>Task received</h2><p id="cardt"></p></div></div>

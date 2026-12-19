@@ -1,0 +1,23 @@
+---
+import { services } from '../data/profile';
+---
+<section class="band alt" id="handoff" aria-labelledby="handoff-h">
+  <div class="wrap">
+    <h2 id="handoff-h">Build your handoff</h2>
+    <p class="intro">Tick what you need and how often. The request below fills itself in.</p>
+    <form class="builder" id="builder" onsubmit="return false">
+      <fieldset class="chips">
+        <legend>What needs doing?</legend>
+        {services.map((s) => <label><input type="checkbox" name="task" value={s.task} />{s.task}</label>)}
+      </fieldset>
+      <fieldset class="chips">
+        <legend>How often?</legend>
+        <label><input type="radio" name="freq" value="once" checked />Once</label>
+        <label><input type="radio" name="freq" value="weekly" />Weekly</label>
+        <label><input type="radio" name="freq" value="daily" />Daily</label>
+      </fieldset>
+      <div class="req"><p class="small">Your request</p><output id="req" for="builder" aria-live="polite">Tick a task to start. Frequency: once.</output></div>
+      <button class="btn" id="use" type="button">Use this in my message</button>
+    </form>
+  </div>
+</section>

@@ -1,0 +1,23 @@
+---
+import { experience } from '../data/profile';
+const M = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const fmt = (d: string) => { const [y, m] = d.split('-'); return `${M[+m - 1]} ${y}`; };
+const stops = [...experience].reverse();
+---
+<section class="band" id="route" aria-labelledby="route-h">
+  <div class="wrap">
+    <h2 id="route-h">The route so far</h2>
+    <div class="road" id="road">
+      <div id="done"></div>
+      <svg id="car" width="24" height="42" viewBox="0 0 24 42" aria-hidden="true"><rect x="1" width="22" height="42" rx="6" fill="#FF4F8B"/><rect x="4" y="5" width="16" height="24" rx="3" fill="#FFF3E6"/><rect x="4" y="31" width="16" height="5" rx="2" fill="#2A1038"/></svg>
+      {stops.map((e) => (
+        <article class="stop">
+          <p class="when"><time datetime={e.start}>{fmt(e.start)}</time> to {e.end ? <time datetime={e.end}>{fmt(e.end)}</time> : 'now'}</p>
+          <h3>{e.role}</h3>
+          <p class="co">{e.company}</p>
+          <p>{e.text}</p>
+        </article>
+      ))}
+    </div>
+  </div>
+</section>
