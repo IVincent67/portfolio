@@ -3,6 +3,7 @@
 // Frame loop rule: nothing is allocated per frame. Palettes, sprites and layers are made at build time, in small chunks.
 import { $, clamp, smooth, calm, store, road, phone } from './util';
 import { handAngles, onTick } from './clock';
+import { RE, Z, freeBg, winBegin, winAdd, winEnd, move as rMove, tap as rTap, hold, release, cancel, flashOk, step as rStep, drawWins, drawRipples, drawLean, halt, drawWave, drawCharge, jeepBounce } from './react';
 import { KEYS, STEPS, SKY_H, SEA_H, makePal, radial, beam, palm, drawJeepney, rr, rng, sheet, lerp, type Key, type Pal } from './world-art';
 
 const TX = [0, 13.5, 0, -13.5], TY = [-13.5, 0, 13.5, 0]; // marks on the tower clock
@@ -43,7 +44,7 @@ export function startWorld() {
   const drive = $('#experience'), contact = $('#contact');
 
   let hand = handAngles(); // once a second; the drawing only reads it
-  onTick(() => { hand = handAngles(); cv.dataset.hands = `${hand.h.toFixed(3)},${hand.m.toFixed(3)},${hand.s.toFixed(3)}`; if (calm()) wake(); });
+  onTick(() => { hand = handAngles(); cv.dataset.hands = `${hand.h.toFixed(3)},${hand.m.toFixed(3)},${hand.s.toFixed(3)}`; if (calm() && hand.s === 0) wake(); }); // Motion off: the tower has no second hand and moves once a minute
 
   /* stars and sparks live in fixed arrays */
   const NS = 110, stx = new Float32Array(NS), sty = new Float32Array(NS), sts = new Float32Array(NS), stp = new Float32Array(NS);
@@ -60,7 +61,8 @@ export function startWorld() {
   const banned = [false, false, false];
   let mOn = false, wStart = 0, wSum = 0, wWork = 0, wN = 0, wLen = 2000, firstWin = true, upDone = false;
   const resetWin = (now: number) => { wStart = now; wSum = wWork = wN = 0; };
-  function setLevel(n: number) { level = n; R.dataset.quality = LEVELS[n]; lastDraw = 0; if (L) L.ts[1] = -1; // the windows move in or out of the city layer
+  function setLevel(n: number) { level = n; lastDraw = 0; setTimeout(() => { R.dataset.quality = LEVELS[level]; }, 90); // the page restyles in its own task, not together with the city redraw
+    if (L) L.ts[1] = -1; // the windows move in or out of the city layer
     if (L && dprFor() !== L.D) startBuild(); }
   function evaluate(now: number) {
     const n = wN, avg = wSum / Math.max(1, n), wk = wWork / Math.max(1, n); resetWin(now); wLen = 5000;
@@ -101,12 +103,12 @@ export function startWorld() {
     const r = rng(42);
     { const [cc, x] = mk(260 * S); for (let p = 0, i = 0; p < U; ) { const bw = 34 + r() * 44, bh = 40 + r() * 100 + 90 * Math.exp(-(((p - 500) / 260) ** 2)); x.fillRect(p, 260 - bh, Math.min(bw, U - p) + 1, bh); p += bw; if (++i % 8 === 0) yield; }
       s.sil[0] = cc; s.tin[0] = sheet(cc.width, cc.height); tint(s, 0); yield; }
-    { const [cc, x] = mk(300 * S); s.wins = [0, 1, 2].map(() => sheet(TW * q, 300 * S * q)); const wx = s.wins.map((v) => { const z = v.getContext('2d')!; z.scale(q * S, q * S); z.fillStyle = '#FFD27A'; return z; });
+    { const [cc, x] = mk(300 * S); s.wins = [0, 1, 2].map(() => sheet(TW * q, 300 * S * q)); const wx = s.wins.map((v) => { const z = v.getContext('2d')!; z.scale(q * S, q * S); z.fillStyle = '#FFD27A'; return z; }); winBegin();
       for (let p = 0, i = 0; p < U; ) { const bw = Math.min(44 + r() * 48, U - p), bh = 34 + r() * 60 + 130 * Math.exp(-(((p - 330) / 220) ** 2)) + 110 * Math.exp(-(((p - 1280) / 190) ** 2)), top = 300 - bh;
         x.fillRect(p, top, bw + 1, bh); if (bh > 120 && r() < 0.6) x.fillRect(p + bw / 2 - 1.5, top - 30, 3, 30); else if (r() < 0.4) x.fillRect(p + bw * 0.2, top - 10, bw * 0.6, 10);
-        for (let yy = top + 9; yy < 290; yy += 13) for (let xx = p + 8; xx < p + bw - 9; xx += 11) if (r() < 0.45) wx[Math.floor(r() * 3)].fillRect(xx, yy, 5, 6);
+        for (let yy = top + 9; yy < 290; yy += 13) for (let xx = p + 8; xx < p + bw - 9; xx += 11) if (r() < 0.45) { wx[Math.floor(r() * 3)].fillRect(xx, yy, 5, 6); winAdd(xx, yy); }
         p += bw + (r() < 0.4 ? 7 : 0); if (++i % 3 === 0) yield; }
-      s.sil[1] = cc; s.tin[1] = sheet(cc.width, cc.height); tint(s, 1); yield; }
+      winEnd(); s.sil[1] = cc; s.tin[1] = sheet(cc.width, cc.height); tint(s, 1); yield; }
     { const [cc, x] = mk(760 * S); palm(x, 470, 760, 470, -44, 1.45, 5); yield; palm(x, 640, 760, 600, 40, 1.7, 11); yield; palm(x, 1290, 760, 530, 30, 1.6, 23); yield;
       for (const l of LAMPS) { const p = l * U; x.fillRect(p - 2.5, 560, 5, 200); x.beginPath(); rr(x, p - 2.5, 556, 44, 5, 3); x.fill(); x.fillRect(p + 24, 558, 20, 6); }
       s.sil[2] = cc; s.tin[2] = sheet(cc.width, cc.height); tint(s, 2); yield; }
@@ -114,7 +116,7 @@ export function startWorld() {
   }
   function startBuild() {
     const id = ++buildId, nl = newRig(); building = true;
-    const apply = () => { tagged = false; L = nl; cv!.width = nl.W * nl.D; cv!.height = nl.H * nl.D; };
+    const apply = () => { tagged = false; L = nl; cv!.dataset.zones = `${nl.B * 0.71 | 0},${nl.B * 0.885 | 0}`; Z.S = nl.S; Z.T = nl.T; Z.W = nl.W; cv!.width = nl.W * nl.D; cv!.height = nl.H * nl.D; };
     if (!L) apply();
     const it = gen(nl);
     const step = () => {
@@ -153,6 +155,7 @@ export function startWorld() {
     const G = R.hasAttribute('data-gentle') ? 0.5 : 1;
     c.setTransform(D, 0, 0, D, 0, 0);
     const hz = B * 0.71, roadY = B * 0.885, wx = (drift + sy * 0.9 + rx) * G;
+    Z.hz = hz; Z.ry = roadY; Z.base = hz + 1; Z.off = wx * 0.11 + mx * 12; const rx_ = RE.on && !low && !still;
     c.globalAlpha = 1; if (low) backdrop(s, ti, hz, roadY); else c.drawImage(P.atlas, i0, 0, 1, SKY_H, 0, 0, W, hz + 1);
     if (f > 0.003 && !low) { c.globalAlpha = f; c.drawImage(P.atlas, i1, 0, 1, SKY_H, 0, 0, W, hz + 1); c.globalAlpha = 1; }
     if (stars > 0.02) {
@@ -167,7 +170,7 @@ export function startWorld() {
       for (let i = 0; i < 6; i++) { const bx = ((now * 0.028 + i * 37 + (i % 3) * 60) % (W + 400)) - 200, by = H * (0.2 + 0.035 * ((i * 7) % 5)) + Math.sin(now / 800 + i) * 8, fl = Math.sin(now / 130 + i * 1.7) * 6 * S, w = 10 * S; c.beginPath(); c.moveTo(bx - w, by - fl); c.quadraticCurveTo(bx - w * 0.4, by - 3 * S, bx, by); c.quadraticCurveTo(bx + w * 0.4, by - 3 * S, bx + w, by - fl); c.stroke(); } c.globalAlpha = 1; }
     if (s.tin[0]) strip(s, s.tin[0], wx * 0.05 + mx * 6, hz + 1);
     if (s.tin[1]) { strip(s, s.tin[1], wx * 0.11 + mx * 12, hz + 1);
-      if (!low) for (let i = 0; i < 3; i++) { c.globalAlpha = clamp(win * 3 - i); if (c.globalAlpha > 0.01) strip(s, s.wins[i], wx * 0.11 + mx * 12, hz + 1); } c.globalAlpha = 1; }
+      if (!low) for (let i = 0; i < 3; i++) { c.globalAlpha = clamp(win * 3 - i); if (c.globalAlpha > 0.01) strip(s, s.wins[i], wx * 0.11 + mx * 12, hz + 1); } c.globalAlpha = 1; if (rx_) drawWins(c); }
     // the clock tower: rides with the near city, its face shows the real time in Manila and glows at night
     { const per = W < 700 ? W * 1.5 : Math.max(T, W * 1.3), tx = ((((W * (W < 700 ? 0.5 : 0.92) - wx * 0.11 + 60 * S) % per) + per) % per) - 60 * S + mx * 12, base = hz + 1, fy = base - 186 * S, fr = 17 * S;
       if (tx < W + 60 * S) {
@@ -176,7 +179,7 @@ export function startWorld() {
         if (win > 0.05) { if (!low) { c.globalCompositeOperation = 'lighter'; c.globalAlpha = win; c.drawImage(s.lamp, tx - 62 * S, fy - 62 * S, 124 * S, 124 * S); c.globalCompositeOperation = 'source-over'; } c.globalAlpha = win; c.fillStyle = '#FFD27A'; for (let i = 0; i < 4; i++) c.fillRect(tx - 3 * S, base - (136 - i * 32) * S, 6 * S, 13 * S); c.globalAlpha = 1; }
         c.fillStyle = win > 0.3 ? '#FFE7AE' : '#FFF3E0'; c.beginPath(); c.arc(tx, fy, fr, 0, 7); c.fill(); c.strokeStyle = '#2A1038'; c.lineWidth = 2 * S; c.stroke(); c.lineCap = 'round';
         c.fillStyle = '#2A1038'; for (let i = 0; i < 4; i++) c.fillRect(tx + TX[i] * S - S, fy + TY[i] * S - S, 2 * S, 2 * S);
-        for (let i = 0; i < 3; i++) { const a = i === 0 ? hand.h : i === 1 ? hand.m : hand.s, l = (i === 0 ? 8 : i === 1 ? 12 : 13) * S; c.strokeStyle = i === 2 ? '#C41D5E' : '#2A1038'; c.lineWidth = (i === 0 ? 3 : i === 1 ? 2 : 1) * S; c.beginPath(); c.moveTo(tx, fy); c.lineTo(tx + Math.sin(a) * l, fy - Math.cos(a) * l); c.stroke(); }
+        for (let i = 0; i < (still ? 2 : 3); i++) { const a = i === 0 ? hand.h : i === 1 ? hand.m : hand.s, l = (i === 0 ? 8 : i === 1 ? 12 : 13) * S; c.strokeStyle = i === 2 ? '#C41D5E' : '#2A1038'; c.lineWidth = (i === 0 ? 3 : i === 1 ? 2 : 1) * S; c.beginPath(); c.moveTo(tx, fy); c.lineTo(tx + Math.sin(a) * l, fy - Math.cos(a) * l); c.stroke(); }
       } }
     // bay
     if (!low) c.drawImage(P.atlas, i0, SKY_H, 1, SEA_H, 0, hz, W, roadY - hz + 2);
@@ -186,25 +189,27 @@ export function startWorld() {
     if (win > 0.4 && !low) { c.fillStyle = '#FFD27A'; for (let i = 0; i < 26; i++) { const x = (((i * 173 - wx * 0.11) % W) + W) % W; c.globalAlpha = 0.28 * win * (still ? 0.8 : 0.6 + 0.4 * Math.sin(now / 600 + i)); c.fillRect(x, hz + 5, 2, (10 + ((i * 13) % 34)) * S); } c.globalAlpha = 1; }
     if (!low) { const bx = W * 1.15 - ((wx * 0.16 + (still ? 0 : now * 0.004)) % (W * 1.4)), by = hz + 26 * S + (still ? 0 : Math.sin(now / 1100) * 2.5); c.strokeStyle = c.fillStyle = silh; c.lineWidth = 2 * S; // bangka
       c.beginPath(); c.moveTo(bx - 46 * S, by - 5 * S); c.quadraticCurveTo(bx, by + 13 * S, bx + 50 * S, by - 8 * S); c.lineTo(bx + 34 * S, by + 3 * S); c.lineTo(bx - 34 * S, by + 3 * S); c.fill(); c.beginPath(); c.moveTo(bx - 30 * S, by + 8 * S); c.lineTo(bx + 34 * S, by + 8 * S); c.moveTo(bx, by); c.lineTo(bx, by - 42 * S); c.stroke(); c.globalAlpha = 0.85; c.beginPath(); c.moveTo(bx + 2, by - 42 * S); c.lineTo(bx + 30 * S, by - 8 * S); c.lineTo(bx + 2, by - 8 * S); c.fill(); c.globalAlpha = 1; }
+    if (rx_) drawRipples(c);
     if (nSpark) { c.globalCompositeOperation = 'lighter'; nSpark = 0;
       for (let i = 0; i < MAXS; i++) { if ((spl[i] -= dt) <= 0) continue; nSpark++; spx[i] += svx[i] * dt; spy[i] += svy[i] * dt; svy[i] += 90 * dt; svx[i] *= 0.985; c.globalAlpha = clamp(spl[i]); c.fillStyle = SPARK_COL[spc[i]]; c.beginPath(); c.arc(spx[i], spy[i], 2.4, 0, 7); c.fill(); }
       c.globalCompositeOperation = 'source-over'; c.globalAlpha = 1; }
+    if (rx_) drawCharge(c, now);
     // boulevard
-    if (s.tin[2]) strip(s, s.tin[2], wx + mx * 18, roadY + 2);
+    if (s.tin[2]) { if (rx_ && RE.pl) { Z.po = wx + mx * 18; drawLean(c, s.tin[2], roadY + 2, D); } else strip(s, s.tin[2], wx + mx * 18, roadY + 2); }
     c.fillStyle = silh; c.fillRect(0, roadY - 9 * S, W, 5 * S); for (let x = -((wx % (64 * S)) + 64 * S); x < W; x += 64 * S) c.fillRect(x, roadY - 8 * S, 7 * S, 12 * S); c.fillRect(0, roadY, W, H - roadY);
     if (win > 0.3 && !low && s.tin[2]) { c.globalCompositeOperation = 'lighter'; c.globalAlpha = win; const ls = 84 * S;
       for (let b = -(((wx + mx * 18) % T) + T) % T; b < W; b += T) for (let i = 0; i < 3; i++) { const x = b + (LAMPS[i] * 1700 + 34) * S, y = roadY - 196 * S; if (x < -200 || x > W + 200) continue; c.drawImage(s.lamp, x - ls, y - ls, ls * 2, ls * 2); }
       c.globalCompositeOperation = 'source-over'; c.globalAlpha = 1; }
     c.fillStyle = 'rgba(255,214,140,.5)'; const ry = roadY + (B - roadY) * 0.72; for (let x = -((wx * 1.05) % (90 * S)) - 90 * S; x < W; x += 90 * S) c.fillRect(x, ry, 44 * S, 3 * S);
     if (!s.jeep) return;
-    const land = H < 500 && W >= 600, jw = 270 * S, jh = 112 * S, park = land ? W * 0.03 : W < 700 ? W * 0.1 : lerp(W * 0.5, W * 0.12, smooth(sy / (H * 0.8))), jx = lerp(-jw * 1.3, park, 1 - (1 - entered) ** 3) + clamp(vy * 0.02, -30, 60), jy = roadY + (B - roadY) * 0.5 - jh + (still ? 0 : Math.sin(wx / 23) * 1.2);
+    const land = H < 500 && W >= 600, jw = 270 * S, jh = 112 * S, park = land ? W * 0.03 : W < 700 ? W * 0.1 : lerp(W * 0.515, W * 0.12, smooth(sy / (H * 0.8))), jx = lerp(-jw * 1.3, park, 1 - (1 - entered) ** 3) + clamp(vy * 0.02, -30, 60), jy = roadY + (B - roadY) * 0.5 - jh + (still ? 0 : Math.sin(wx / 23) * 1.2);
     jX = jx; jY = jy; jW = jw; jH = jh;
     if (!tagged && entered >= 1 && Math.abs(vy) < 1) { tagged = true; cv!.dataset.jeep = `${jx | 0},${jy | 0},${jw | 0},${jh | 0}`; } // once per build, for the inspection checks
-    const env = flashT > 0 ? Math.sin(Math.PI * (1 - flashT / 0.35)) : 0, bm = Math.max(beamOn === null ? (win > 0.3 ? win : 0) : beamOn ? 1 : 0, env); dark = win > 0.3;
+    const env = flashT > 0 ? Math.sin(Math.PI * (1 - flashT / 0.35)) : 0, bm = Math.max(beamOn === null ? (win > 0.3 ? win : 0) : beamOn ? 1 : 0, env); dark = win > 0.3; if (dark !== R.hasAttribute('data-dark')) R.toggleAttribute('data-dark', dark);
     if (bm > 0) { const lx = jx + 254 * S, ly = jy + 57 * S;
       if (low) { c.globalAlpha = 0.2 * bm; c.fillStyle = '#FFECB4'; c.beginPath(); c.moveTo(lx, ly - 3); c.lineTo(lx + 340 * S, ly - 22 * S); c.lineTo(lx + 340 * S, ly + 60 * S); c.lineTo(lx, ly + 4); c.fill(); }
       else { c.globalAlpha = bm; c.drawImage(s.beam, lx, ly - 22 * S, 340 * S, 82 * S); } c.globalAlpha = 1; }
-    c.drawImage(s.jeep, jx, jy, jw, jh);
+    const jb = rx_ ? jeepBounce(now) * S : 0; c.drawImage(s.jeep, jx, jy + jb, jw, jh); if (rx_) drawWave(c, jx, jy + jb, S, now);
     for (let i = 0; i < 2; i++) { c.save(); c.translate(jx + (i ? 222 : 58) * S, jy + 92 * S); c.rotate(wx / (15 * S)); c.fillStyle = '#05020A'; c.beginPath(); c.arc(0, 0, 15 * S, 0, 7); c.fill(); c.fillStyle = '#D6DDEC'; c.beginPath(); c.arc(0, 0, 8 * S, 0, 7); c.fill(); c.fillStyle = '#6B1D7C'; for (let k = 0; k < 5; k++) { c.rotate((Math.PI * 2) / 5); c.fillRect(-1.3 * S, 2 * S, 2.6 * S, 5 * S); } c.restore(); }
   }
 
@@ -215,6 +220,7 @@ export function startWorld() {
     const iv = last && !still ? now - (level === 2 ? lastDraw : last) : 0, dt = Math.min(0.05, (now - last) / 1000 || 0.016); last = now; lastDraw = now;
     const t0 = performance.now(), gent = R.hasAttribute('data-gentle');
     if (flashT > 0) flashT = Math.max(0, flashT - dt);
+    if (RE.on) { if (still || level === 2) halt(); else rStep(now, dt); }
     if (still) { sy = scrollY * 0.15; rx = road.x; time = target(); entered = 1; last = 0; draw(0, dt); }
     else {
       const before = sy; sy += (scrollY - sy) * Math.min(1, dt * 7); rx += (road.x - rx) * Math.min(1, dt * 7); vy += ((sy - before) / dt - vy) * 0.1; drift += dt * 46; time += (target() - time) * Math.min(1, dt * 3.2);
@@ -224,7 +230,7 @@ export function startWorld() {
     if (mOn && !pin_ && !still) {
       if (building || !iv || iv > 1000) resetWin(now); else { wSum += iv; wWork += performance.now() - t0; wN++; if (now - wStart >= wLen) evaluate(now); }
     }
-    if (!still || nSpark || flashT > 0) queue();
+    if (!still || nSpark || flashT > 0 || RE.on) queue();
   }
   const pin_ = pin >= 0;
   const queue = () => { if (!raf && !document.hidden && !paused) raf = requestAnimationFrame(frame); };
@@ -233,14 +239,28 @@ export function startWorld() {
   document.addEventListener('visibilitychange', () => { last = 0; resetWin(performance.now()); queue(); });
   document.addEventListener('world:pause', () => { paused = true; });
   document.addEventListener('world:resume', () => { paused = false; last = 0; resetWin(performance.now()); queue(); });
-  addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse' && !R.hasAttribute('data-gentle')) { tmx = e.clientX / innerWidth - 0.5; tmy = e.clientY / innerHeight - 0.5; } }, { passive: true });
-  const burst = (x: number, y: number) => {
-    if (calm() || R.hasAttribute('data-gentle')) return; const col = Math.floor(Math.random() * 3); let k = 0;
-    for (let i = 0; i < MAXS && k < 64; i++) { if (spl[i] > 0) continue; const a = Math.random() * 6.3, v = 60 + Math.random() * 190; spx[i] = x; spy[i] = y; svx[i] = Math.cos(a) * v; svy[i] = Math.sin(a) * v; spl[i] = 0.9 + Math.random() * 0.8; spc[i] = k % 3 ? col : 3; k++; nSpark++; }
+  addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse' && !R.hasAttribute('data-gentle')) { tmx = e.clientX / innerWidth - 0.5; tmy = e.clientY / innerHeight - 0.5; }
+    if (e.pointerType === 'mouse' && rOk()) { if (freeBg(e.target)) rMove(e.clientX, e.clientY, performance.now(), gentleOn(), !gentleOn() && jeepAt(e.clientX, e.clientY)); else cancel(); } }, { passive: true });
+  // Reactions need a free background, Motion on and a strong device. Touch uses touch events: they keep coming while the page scrolls, and passive listeners never block it.
+  const rOk = () => !calm() && level < 2 && !!L && L.done, gentleOn = () => R.hasAttribute('data-gentle');
+  RE.el = cv; let swallow = false, tx0 = 0, ty0 = 0, tt0 = 0, tgo = 0; // tgo: 0 undecided, 1 sideways, -1 vertical or not free
+  addEventListener('touchstart', (e) => { const t = e.touches[0]; tgo = e.touches.length === 1 && rOk() && freeBg(e.target) ? 0 : -1; if (t) { tx0 = t.clientX; ty0 = t.clientY; tt0 = performance.now(); if (!tgo && !gentleOn() && ty0 < L!.H * 0.5) hold(tx0, ty0, tt0); } }, { passive: true });
+  addEventListener('touchmove', (e) => { const t = e.touches[0]; if (tgo < 0 || !t) return; const ax = Math.abs(t.clientX - tx0), ay = Math.abs(t.clientY - ty0);
+    if (!tgo) { if (ax + ay < 10) return; cancel(); tgo = ax > ay * 1.6 ? 1 : -1; if (tgo < 0) return; }
+    rMove(t.clientX, t.clientY, performance.now(), gentleOn(), false); }, { passive: true });
+  addEventListener('touchcancel', cancel); addEventListener('touchend', (e) => { const t = e.changedTouches[0], p = release(performance.now()); if (p && t && rOk()) { swallow = true; setTimeout(() => { swallow = false; }, 400); burst(t.clientX, t.clientY, p); tgo = -1; return; } if (tgo === 0 && t && performance.now() - tt0 < 500 && Math.abs(t.clientX - tx0) + Math.abs(t.clientY - ty0) < 10) rTap(t.clientX, t.clientY, performance.now()); tgo = -1; }, { passive: true });
+  // Hold the pointer on the sky to charge a bigger firework, release to launch. A short click still gives the normal one.
+  const skyFree = (e: PointerEvent) => e.pointerType === 'mouse' && e.button === 0 && rOk() && !gentleOn() && !!L && e.clientY < L.H * 0.7 && freeBg(e.target) && !jeepAt(e.clientX, e.clientY);
+  addEventListener('pointerdown', (e) => { if (skyFree(e)) hold(e.clientX, e.clientY, performance.now()); }, { passive: true });
+  addEventListener('pointerup', (e) => { const p = release(performance.now()); if (p && rOk()) { swallow = true; setTimeout(() => { swallow = false; }, 150); burst(e.clientX, e.clientY, p); } }, { passive: true });
+  addEventListener('pointercancel', cancel); addEventListener('blur', cancel);
+  const burst = (x: number, y: number, power = 0) => {
+    if (calm() || R.hasAttribute('data-gentle') || !flashOk(performance.now())) return; const col = Math.floor(Math.random() * 3), n = 64 + (power * 96 | 0); let k = 0; cv.dataset.bursts = String(RE.bursts);
+    for (let i = 0; i < MAXS && k < n; i++) { if (spl[i] > 0) continue; const a = Math.random() * 6.3, v = (60 + Math.random() * 190) * (1 + power * 0.7); spx[i] = x; spy[i] = y; svx[i] = Math.cos(a) * v; svy[i] = Math.sin(a) * v; spl[i] = 0.9 + Math.random() * 0.8 + power * 0.6; spc[i] = k % 3 ? col : 3; k++; nSpark++; }
     queue();
   };
-  document.addEventListener('world:party', () => { for (let i = 0; i < 7; i++) setTimeout(() => burst((L?.W ?? 800) * (0.15 + Math.random() * 0.7), (L?.H ?? 600) * (0.12 + Math.random() * 0.3)), i * 260); });
-  addEventListener('click', (e) => { const t = e.target as Element; if (!t.closest('a,button,input,select,textarea,label,.panel,.card,summary,li,dialog') && !jeepAt(e.clientX, e.clientY) && L && e.clientY < L.H * 0.7) burst(e.clientX, e.clientY); });
+  document.addEventListener('world:party', () => { for (let i = 0; i < 7; i++) setTimeout(() => burst((L?.W ?? 800) * (0.15 + Math.random() * 0.7), (L?.H ?? 600) * (0.12 + Math.random() * 0.3)), i * 340); });
+  addEventListener('click', (e) => { const t = e.target as Element; if (swallow) { swallow = false; return; } if (!t.closest('a,button,input,select,textarea,label,.panel,.card,summary,li,dialog') && !jeepAt(e.clientX, e.clientY) && L && e.clientY < L.H * 0.7) burst(e.clientX, e.clientY); });
   document.fonts?.ready.then(() => { if (L?.jeep) L.jeep = drawJeepney(L.S * L.D * 0.6); queue(); });
 
   // The hero and the measuring wait for the loading screen to leave.

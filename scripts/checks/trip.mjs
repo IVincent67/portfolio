@@ -1,7 +1,7 @@
 // Last trip home: lazy loading, layouts, a scripted player, hits, every pause rule, phone sizes, full screen, motion off.
 // Real keys, taps and swipes. `fast(n)` (a read-only hook on #trip-stage) speeds the clock up, except in the checks that say normal speed.
 import { gzipSync } from 'node:zlib';
-import { b, done, ok, open, url, DIST, readFileSync, join } from './kit.mjs';
+import { b, done, ok, open, url, DIST, readFileSync, join, ctl } from './kit.mjs';
 
 const H = (p, k) => p.evaluate((k) => document.getElementById('trip-stage').trip[k], k);
 const spy = (c) => c.addInitScript(() => {
@@ -131,7 +131,7 @@ const pauses = async () => {
   await run(); await p.evaluate(() => { Object.defineProperty(document, 'hidden', { configurable: true, get: () => true }); document.dispatchEvent(new Event('visibilitychange')); }); await expect('tab hidden (emulated)');
   await p.evaluate(() => { delete document.hidden; });
   await run(); await p.setViewportSize({ width: 900, height: 1400 }); await p.waitForTimeout(200); await expect('orientation change (landscape to portrait)'); await p.setViewportSize({ width: 1440, height: 900 }); await p.waitForTimeout(300);
-  await run(); await p.locator('#route-open').dispatchEvent('click'); await expect('a dialog opening'); await p.keyboard.press('Escape'); await p.waitForTimeout(300); ok('pause: closing the dialog does not resume', (await H(p, 'state')) === 'pause');
+  await run(); await ctl(p, '#route-open'); await expect('a dialog opening'); await p.keyboard.press('Escape'); await p.waitForTimeout(300); ok('pause: closing the dialog does not resume', (await H(p, 'state')) === 'pause');
   await run(); await p.evaluate(() => window.scrollTo(0, 0)); await expect('the game leaving the screen');
   await run(); await p.evaluate(() => document.getElementById('tab-sort').click()); await expect('switching tab'); ok('pause: the sorting game is shown meanwhile', await p.evaluate(() => !document.getElementById('pn-sort').hidden && document.getElementById('pn-trip').hidden));
   await p.evaluate(() => document.getElementById('tab-trip').click()); await p.waitForTimeout(500); ok('pause: coming back keeps it paused', (await H(p, 'state')) === 'pause');
@@ -196,9 +196,9 @@ const modes = async () => {
   await p.evaluate(() => document.exitFullscreen()); await p.waitForTimeout(600); ok('full screen: leaving it pauses a run', (await H(p, 'state')) === 'pause');
   await p.click('#trip-root .qt');
   // motion off, also during a run
-  await start(p); await p.locator('#motion').dispatchEvent('click'); await p.waitForTimeout(400); const m = await p.evaluate(() => ({ st: document.getElementById('trip-stage').trip.state, canvas: !!document.querySelector('#trip-root canvas'), start: !!document.querySelector('#trip-root button.st'), text: document.querySelector('#trip-root .to').textContent, skip: !!document.querySelector('#pn-trip a[href="#skills"]').offsetParent }));
+  await start(p); await ctl(p, '#motion'); await p.waitForTimeout(400); const m = await p.evaluate(() => ({ st: document.getElementById('trip-stage').trip.state, canvas: !!document.querySelector('#trip-root canvas'), start: !!document.querySelector('#trip-root button.st'), text: document.querySelector('#trip-root .to').textContent, skip: !!document.querySelector('#pn-trip a[href="#skills"]').offsetParent }));
   ok('motion off: a run ends cleanly into the still picture, with the text and the link', m.st === 'idle' && m.canvas && !m.start && /Motion on/.test(m.text) && m.skip, m); const w = await W(p); ok('motion off: the world canvas is not left paused', w.pause === w.resume, w);
-  await p.locator('#motion').dispatchEvent('click'); await p.waitForTimeout(300); ok('motion on again: Start is back', await p.locator('#trip-root button.st').isVisible());
+  await ctl(p, '#motion'); await p.waitForTimeout(300); ok('motion on again: Start is back', await p.locator('#trip-root button.st').isVisible());
   ok('modes: no script errors', !p.errs.length, p.errs);
   // motion off before the tab ever opens
   const q = await mk({}, () => localStorage.setItem('motion', 'calm')); await tab(q); ok('motion off first: still picture, text, link, no way to start', await q.evaluate(() => !!document.querySelector('#trip-root canvas') && !document.querySelector('#trip-root button.st') && !!document.querySelector('#pn-trip a[href="#skills"]').offsetParent && document.getElementById('trip-h').offsetParent !== null));

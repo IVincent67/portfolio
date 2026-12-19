@@ -1,6 +1,7 @@
 // The approved wording, the two PDFs, the privacy rules and the size budget.
 import { execFileSync } from 'node:child_process';
 import { gzipSync } from 'node:zlib';
+import { createHash } from 'node:crypto';
 import { DIST, done, join, ok, open, readFileSync, walk } from './kit.mjs';
 // Newest first: company, role, bullets
 const CV = [
@@ -55,6 +56,8 @@ ok('wording: no em dash in any page or script', !/\u2014|&mdash;|\\u2014/.test(o
 ok('wording: en dashes only in CV date ranges', !/\u2013/.test(home) && !(cv + plain).replace(/[A-Z][a-z]{2} \d{4} \u2013 ([A-Z][a-z]{2} \d{4}|Present)/g, '').includes('\u2013'));
 ok('wording: no exclamation marks on the pages', !/!/.test(home + cv + plain)); ok('wording: "Present" for the current job on both CVs', [cv, plain].every((t) => /Mar 2026 \u2013 Present/.test(t)));
 
+// The CV files are approved as they are. A changed byte means they were regenerated: restore them, or approve a new CV and update these.
+{ const sha = { 'Ian-Vincent-Geyrozaga-CV.pdf': '56beb4d6095bc394eeabe745b397dcbbfa56301438e896c37c2acd8809b39868', 'Ian-Vincent-Geyrozaga-CV-Plain.pdf': '84419484d15b607db2dd677c30b3febb129350351f1bc9b2b7e8162a943705ba' }; for (const [f, h] of Object.entries(sha)) ok(`PDF: ${f} is unchanged`, createHash('sha256').update(readFileSync(join(DIST, f))).digest('hex') === h); }
 const pdf = (f, ...a) => execFileSync('pdftotext', ['-enc', 'UTF-8', ...a, join(DIST, f), '-'], { encoding: 'utf8' }), A = 'Ian-Vincent-Geyrozaga-CV.pdf', B = 'Ian-Vincent-Geyrozaga-CV-Plain.pdf', pages = (pdf(A).match(/\f/g) || []).length;
 const lost = (t, l) => { let i = -1; return l.filter((x) => { const k = t.indexOf(flat(x), i + 1); if (k < 0) return true; i = k; return false; }); }; // strings missing or out of order
 ok('PDF: the designed CV is one page', pages === 1, pages); for (const f of [A, B]) { const m = miss(flat(pdf(f)), [SUMMARY, ...BULLETS]); ok(`PDF: ${f} has the summary and every bullet`, !m.length, m); }

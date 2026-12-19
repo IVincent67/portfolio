@@ -73,6 +73,7 @@ const CSS = `.tw{position:relative}.tg{display:grid;gap:.7rem}.tv{position:relat
 .fill .th{padding-top:.4rem}.fill .tt{font-size:1.3rem}.fill .to{gap:.35rem}.fill .hint{display:none}
 .tg:not(.fill) .ex{display:none}.tg.idle .ps,.tg.idle .tpad{opacity:.55}
 @media (min-width:700px) and (min-height:500px){.tg:not(.fill) .tv{max-height:50vh}.tg:not(.fill) .tk{grid-template-columns:9rem 9rem 1fr;align-items:center}.tg:not(.fill) .tk .row{grid-column:auto;margin:0}.tg:not(.fill) .tpad{min-height:56px}.seats i{width:20px;height:22px}}
+@media (max-height:499px){.tg:not(.fill) .tv{max-height:44vh}.tg.idle :is(.tpad,.tt,.hint){display:none}}
 @media (max-width:699px) and (min-height:500px){.tv{aspect-ratio:4/3.1}.clk{font-size:1.5rem}.tc{font-size:.85rem;top:2.7rem}.tt{font-size:1.35rem}.tn{font-size:.88rem}}`;
 
 const DASH = [9, 5], SOLID: number[] = [];

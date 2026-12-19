@@ -8,7 +8,6 @@
 .dsec{display:grid;padding-bottom:.35rem;margin-bottom:.35rem;border-bottom:1px solid var(--rule)}
 @media (min-width:1181px) and (min-height:500px){.links{display:flex}.tools{margin-left:0}.dsec{display:none}}
 @media (max-width:699px),(max-height:499px){.hcontact,.brand .wm{display:none}.tools .chip{padding:0 .75rem}.top{gap:.5rem}}
-@media (max-width:379px){.tools .chip{padding:0 .6rem;font-size:1rem}.tools{gap:.3rem}}
 @media (min-width:1921px){.top{width:min(1500px,100% - 1.6rem)}}
 /* landscape phone: one 44px line (clock, Controls, Menu) that leaves on the way down and returns on the way up */
 .hclk,#dash-open{display:none}

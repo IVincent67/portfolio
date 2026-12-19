@@ -9,7 +9,7 @@ const ticks = Array.from({ length: 9 }, (_, i) => { const a = ((-120 + i * 30) *
 <div class="dash" id="dash" role="group" aria-label="Dashboard" data-sheet>
   <button class="grab" type="button" data-close aria-label="Close controls"><i></i></button>
   <div class="head">
-    <svg class="dial m" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><circle cx="50" cy="50" r="48" class="rim"/><path d={ticks} class="tk"/><path class="nd" id="needle" d="M50 54L50 17"/><circle cx="50" cy="50" r="6" class="hub"/></svg>
+    <svg class="dial m" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><circle cx="50" cy="50" r="48" fill="#0D0716" stroke="#FFB04A" stroke-width="3"/><path d={ticks} stroke="#FFF3E6" stroke-width="2.5" fill="none"/><path id="needle" d="M50 54L50 17" stroke="#FF4F8B" stroke-width="4" stroke-linecap="round"/><circle cx="50" cy="50" r="6" fill="#2FD9C8"/></svg>
     <p class="lcd"><time data-clock="time"></time><span class="x m"><time data-clock="date"></time><span data-clock="diff"></span></span></p>
   </div>
   <button class="k m" id="rev" type="button" aria-label="Reverse, hold to drive back">Reverse</button>

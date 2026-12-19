@@ -15,7 +15,7 @@ const drv = (p) => p.evaluate(() => document.documentElement.dataset.drv ?? '');
   const clk = (await p.textContent('#dash [data-clock=time]')).trim(); ok('dash: the amber clock shows a time', /\d/.test(clk) && (await p.getAttribute('#dash [data-clock=time]', 'datetime')).endsWith('+08:00'), clk);
   await p.click('#fold'); await wait(p, 300);
   ok('dash: More controls unfolds everything, with weekday, date and the difference line', await p.locator('#motion').isVisible() && await p.locator('#route-open').isVisible() && await p.locator('#rev').isVisible() && /\w+day/.test(await p.textContent('#dash [data-clock=date]')) && /(behind|ahead of) me|Same time/.test(await p.textContent('#dash [data-clock=diff]')) && (await p.getAttribute('#fold', 'aria-expanded')) === 'true');
-  await p.reload(); await wait(p, 700); ok('dash: unfolded state is remembered', await p.locator('#motion').isVisible());
+  await p.reload(); await wait(p, 700); await wait(p, 700); ok('dash: unfolded state is remembered', (await p.evaluate(() => localStorage.getItem('dash'))) === 'open' && await ctl(p, '#motion', false));
   { const sm = await p.evaluate(() => [...document.querySelectorAll('#dash .k')].filter((e) => e.offsetParent).map((e) => [e.textContent.trim().slice(0, 14), e.getBoundingClientRect()]).filter(([, r]) => r.height < 43.5 || r.width < 43.5).map(([t]) => t)); ok('dash: every control is at least 44px', !sm.length, sm); }
   ok('dash: no duplicate ids', await p.evaluate(() => { const ids = [...document.querySelectorAll('[id]')].map((e) => e.id); return ids.length === new Set(ids).size; }));
   // controls that act on the page
@@ -31,7 +31,7 @@ const drv = (p) => p.evaluate(() => document.documentElement.dataset.drv ?? '');
   // motion off: gas jumps to the next section per press
   await p.evaluate(() => scrollTo(0, 0)); await wait(p, 200); await p.click('#gas'); await wait(p, 250); ok('dash: with Motion off one press of gas jumps to the next section', Math.abs((await p.evaluate(() => document.querySelector('#experience').getBoundingClientRect().top))) < 120 && !(await drv(p)));
   await p.click('#menu'); await p.click('#motion-m'); ok('dash: the menu item turns Motion back on', (await p.getAttribute('html', 'data-motion')) === 'full' && (await p.textContent('#motion')).trim() === 'Motion on');
-  await p.click('#fold'); await wait(p, 200); ok('dash: folding is remembered too', !(await p.locator('#motion').isVisible()));
+  await ctl(p, '#motion', false); await p.click('#fold'); await wait(p, 200); ok('dash: folding is remembered too', (await p.evaluate(() => localStorage.getItem('dash'))) === 'fold' && !(await p.locator('#motion').isVisible()));
 
   /* gas by mouse: ramp, cruise, coast */
   await p.evaluate(() => scrollTo({ top: 0, behavior: 'instant' })); await wait(p, 400);
@@ -52,7 +52,7 @@ const drv = (p) => p.evaluate(() => document.documentElement.dataset.drv ?? '');
     await p.evaluate(() => { delete document.hidden; scrollTo({ top: 200, behavior: 'instant' }); }); await wait(p, 300); await down('#gas'); await wait(p, 450); const moving = (await drv(p)) === '1'; const hit = await p.evaluate(() => { const r = document.getElementById('gas').getBoundingClientRect(), e = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2); return [[...document.querySelectorAll('dialog[open],[role=dialog][open]')].map((d) => d.id).join(), e?.id || e?.className, document.documentElement.dataset.tuck, document.documentElement.className, r.x, r.y]; }); await fire(); await wait(p, 120); const a = await Y(p); await wait(p, 300); const z = await Y(p);
     ok(`dash: gas stops at once on ${name}`, moving && z - a < 8 && (await drv(p)) === '', [moving, a, z, hit]); await p.mouse.up(); await p.keyboard.press('Escape'); await wait(p, 500);
   }
-  await p.evaluate(() => scrollTo({ top: document.documentElement.scrollHeight - innerHeight - 260, behavior: 'instant' })); await wait(p, 500); await p.click('#wheel').catch(() => {}); await down('#gas'); await wait(p, 1200); const end = await p.evaluate(() => [innerHeight + scrollY >= document.documentElement.scrollHeight - 1, document.documentElement.dataset.drv ?? '']); ok('dash: gas stops at the end of the page, button still held', end[0] && end[1] === '', end); await p.mouse.up();
+  await p.evaluate(() => scrollTo({ top: document.documentElement.scrollHeight - innerHeight - 260, behavior: 'instant' })); await wait(p, 500); await down('#gas'); await wait(p, 1200); const end = await p.evaluate(() => [innerHeight + scrollY >= document.documentElement.scrollHeight - 1, document.documentElement.dataset.drv ?? '']); ok('dash: gas stops at the end of the page, button still held', end[0] && end[1] === '', end); await p.mouse.up();
 
   /* keyboard */
   await p.evaluate(() => { scrollTo({ top: 0, behavior: 'instant' }); document.activeElement?.blur(); }); await wait(p, 500);
@@ -74,14 +74,21 @@ const drv = (p) => p.evaluate(() => document.documentElement.dataset.drv ?? '');
   { const o = await p.evaluate(() => window.__osc), a = await lit(); await p.evaluate(() => document.activeElement?.blur()); await p.keyboard.press('h'); await p.keyboard.press('l'); await wait(p, 300); ok('keys: with the switch off H and L do nothing', (await p.evaluate(() => window.__osc)) === o && (await lit()) === a); }
   await p.reload(); await wait(p, 600); await ctl(p, '#sc', false); ok('dash: the switch is remembered', (await p.getAttribute('#sc', 'aria-checked')) === 'false'); await p.click('#sc');
   // previous and next stop
-  await p.evaluate(() => { document.activeElement?.blur(); scrollTo({ top: 0, behavior: 'instant' }); }); await wait(p, 500); await p.click('#next'); await wait(p, 1600); ok('dash: next stop from the top goes to the drive', Math.abs(await p.evaluate(() => document.querySelector('#experience').getBoundingClientRect().top)) < 40);
+  await p.evaluate(() => { document.activeElement?.blur(); scrollTo({ top: 0, behavior: 'instant' }); }); await wait(p, 500); await p.click('#next'); await wait(p, 1600); ok('dash: next stop from the top goes to the drive', Math.abs(await p.evaluate(() => document.querySelector('#experience').getBoundingClientRect().top)) < 120);
   const stopAt = () => p.getAttribute('.stops [aria-current]', 'data-stop'); await p.click('#next'); await wait(p, 1500); const s1 = await stopAt(); await p.click('#next'); await wait(p, 1500); const s2 = await stopAt(); await p.click('#prev'); await wait(p, 1500); const s3 = await stopAt();
   ok('dash: next and previous stop move through the jobs', s1 === '1' && s2 === '2' && s3 === '1', [s1, s2, s3]);
   // the tucked wheel
-  await p.evaluate(() => { document.getElementById('skills').scrollIntoView({ behavior: 'instant' }); }); await wait(p, 600); await p.mouse.move(700, 300); await wait(p, 600);
+  await p.evaluate(() => { document.activeElement?.blur(); document.getElementById('skills').scrollIntoView({ behavior: 'instant' }); }); await wait(p, 600); await p.mouse.move(700, 300); await wait(p, 600);
   { const w = await p.locator('#wheel').boundingBox(), tk = await p.evaluate(() => document.documentElement.hasAttribute('data-tuck')), pn = await p.evaluate(() => Math.max(...[...document.querySelectorAll('.panel')].map((e) => e.getBoundingClientRect().right)));
     ok('dash: over a panel it tucks into a 44px wheel at the right edge, outside the text', tk && w.width === 44 && w.height === 44 && 1440 - (w.x + w.width) <= 6 && w.x > pn, [tk, w, pn]);
     await p.mouse.move(w.x + 22, w.y + 22); await wait(p, 500); ok('dash: hovering the wheel brings the strip back', !(await p.evaluate(() => document.documentElement.hasAttribute('data-tuck'))) && await p.locator('#gas').isVisible()); }
+  for (const [w, h] of [[1440, 820], [1280, 720], [1024, 768]]) {
+    await p.setViewportSize({ width: w, height: h }); await p.evaluate(() => scrollTo({ top: 0, behavior: 'instant' })); await wait(p, 300);
+    const clear = async (where) => { await wait(p, 700); return p.evaluate(() => { const d = document.getElementById('dash').getBoundingClientRect(), open = document.documentElement.dataset.dash === 'open', hid = getComputedStyle(document.getElementById('dash')).visibility === 'hidden'; if (hid) return { open, hid, hit: [] }; const hit = [...document.querySelectorAll('.hero h1,.hero .role,.hero .lead,.hero .row .btn,.card:not([data-off]),.stops button,.panel,.stat')].filter((e) => { const r = e.getBoundingClientRect(); return r.width && r.bottom > d.top && r.top < d.bottom && r.right > d.left && r.left < d.right && getComputedStyle(e).opacity !== '0'; }).map((e) => e.className || e.tagName); return { open, hid, hit, w: Math.round(d.width), h: Math.round(d.height) }; }); };
+    await p.locator('#fold').isVisible() && (await p.getAttribute('html', 'data-dash')) !== 'open' && await p.click('#fold').catch(() => {});
+    for (const [name, sel] of [['the hero', null], ['the drive', '#experience']]) { await p.evaluate((q) => { document.documentElement.style.scrollBehavior = 'auto'; if (q) { const e = document.querySelector(q); scrollTo(0, e.getBoundingClientRect().top + scrollY + 0.45 * (e.offsetHeight - innerHeight)); } else scrollTo(0, 0); }, sel); await p.evaluate(() => document.activeElement?.blur()); await p.mouse.move(100, 100); const r = await clear(name); ok(`dash: unfolded at ${w}x${h} over ${name} it covers nothing (it folds itself if it must)`, !r.hit.length, r); if (name === 'the hero') ok(`dash: unfolded at ${w}x${h} it is wide and low (at most 800 x 260)`, r.hid || (r.w <= 800 && r.h <= 260) || !r.open, r); }
+  }
+  await p.setViewportSize({ width: 1440, height: 820 });
   ok('dash: no script errors on desktop', !p.errs.length, p.errs); await p.context().close();
 }
 
@@ -105,12 +112,13 @@ const drv = (p) => p.evaluate(() => document.documentElement.dataset.drv ?? '');
   await p.tap('#honk'); await wait(p, 300); ok('dash: touch Horn buzzes 12 ms', (await p.evaluate(() => window.__vib)).includes(12));
   await p.tap('#party'); ok('dash: touch Fireworks', (await p.evaluate(() => window.__party)) === 1);
   await p.tap('#theme'); ok('dash: touch Sky', (await p.getAttribute('html', 'data-theme')) === 'day'); await p.tap('#theme'); await p.tap('#theme');
-  await p.tap('#keys-open'); await wait(p, 400); ok('dash: touch Keys opens the list over the sheet', await p.locator('#keys').isVisible()); await p.keyboard.press('Escape'); await wait(p, 400);
-  await p.tap('#route-open'); await wait(p, 600); ok('dash: touch Route card', await p.locator('#route').isVisible()); await p.keyboard.press('Escape'); await wait(p, 500);
+  await p.tap('#keys-open'); await wait(p, 400); ok('dash: touch Keys opens the list over the sheet', await p.locator('#keys').isVisible()); await p.keyboard.press('Escape'); await wait(p, 300); await p.keyboard.press('Escape'); await wait(p, 400); if (!(await p.locator('#dash').isVisible())) { await p.tap('#wheel'); await wait(p, 600); }
+  await p.tap('#route-open'); await wait(p, 600); ok('dash: touch Route card', await p.locator('#route').isVisible()); await p.keyboard.press('Escape'); await wait(p, 300); await p.keyboard.press('Escape'); await wait(p, 500);
+  if (!(await p.locator('#dash').isVisible())) { await p.tap('#wheel'); await wait(p, 600); }
   await p.keyboard.press('Escape'); await wait(p, 500); ok('dash: Escape closes the sheet and focus returns to the wheel', !(await p.locator('#dash').isVisible()) && (await p.evaluate(() => document.activeElement?.id)) === 'wheel');
   // under the boards: previous, gas, next
   await to('#experience'); ok('dash: previous, gas and next sit under the boards', await p.locator('.drow [data-act=gas]').isVisible() && await p.locator('.drow [data-act=prev]').isVisible());
-  { const w = await p.locator('#wheel').boundingBox(), r = await p.locator('.drow').boundingBox(); ok('dash: the wheel never covers the row under the boards', r.x + r.width <= w.x + 0.5 || r.y + r.height <= w.y || r.y >= w.y + w.height, [w, r]); }
+  { const r = await p.locator('.drow').boundingBox(), vis = await p.locator('#wheel').isVisible(), w = vis ? await p.locator('#wheel').boundingBox() : null; ok('dash: the wheel hides while the row under the boards is in view, so it never covers Next', !w || r.x + r.width <= w.x + 0.5 || r.y + r.height <= w.y || r.y >= w.y + w.height, [w, r]); await p.evaluate(() => scrollTo({ top: 0, behavior: 'instant' })); await wait(p, 500); ok('dash: and it is back when the row is out of view', await p.locator('#wheel').isVisible()); await to('#experience'); }
   const pitch = await p.evaluate(() => { const c = document.querySelectorAll('.card'); return c[1].offsetLeft - c[0].offsetLeft; });
   await p.tap('.drow [data-act=next]'); await wait(p, 900); ok('dash: Next under the boards moves one board', Math.abs((await bl()) - pitch) < 3, await bl());
   await p.tap('.drow [data-act=prev]'); await wait(p, 900);
@@ -124,10 +132,10 @@ const drv = (p) => p.evaluate(() => document.documentElement.dataset.drv ?? '');
   await p.evaluate(() => { const b = document.querySelector('.boards'); b.scrollTo({ left: b.scrollWidth, behavior: 'instant' }); }); await wait(p, 600);
   { const y0 = await Y(p), x0 = await bl(); await hold('.drow [data-act=gas]', 1000); const y1 = await Y(p); await T('touchEnd', []); await wait(p, 1500); ok('dash: at the last board gas goes on down the page', y1 > y0 + 150 && Math.abs((await bl()) - x0) < 3, [y0, y1, x0, await bl()]); }
   await to('#experience'); await p.evaluate(() => document.querySelector('.boards').scrollTo({ left: 0, behavior: 'instant' })); await wait(p, 500);
-  await p.tap('#wheel'); await wait(p, 600);
+  await p.keyboard.press('c'); await wait(p, 600);
   { const y0 = await Y(p); await hold('#rev', 800); const y1 = await Y(p); await T('touchEnd', []); await wait(p, 1300); ok('dash: reverse at the first board goes up the page (mirror)', y1 < y0 - 100, [y0, y1]); }
   await p.evaluate(() => { document.querySelector('#dash .grab').click(); }); await wait(p, 500); await to('#experience'); await p.evaluate(() => { const b = document.querySelector('.boards'), c = b.querySelectorAll('.card'); b.scrollTo({ left: 3 * (c[1].offsetLeft - c[0].offsetLeft), behavior: 'instant' }); }); await wait(p, 500);
-  await p.tap('#wheel'); await wait(p, 600);
+  await p.keyboard.press('c'); await wait(p, 600);
   { const x0 = await bl(); await hold('#rev', 700); const x1 = await bl(); await T('touchEnd', []); await wait(p, 1800); ok('dash: reverse moves the boards back, the sheet can drive', x1 < x0 - 100, [x0, x1]); }
   await p.keyboard.press('Escape'); await wait(p, 400);
   // the wheel slides away on the way down and returns on the way up

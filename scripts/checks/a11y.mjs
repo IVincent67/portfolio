@@ -8,8 +8,10 @@ const scan = async (path, theme, viewport, opener) => {
   ok(`accessibility: ${path} ${theme} ${viewport.width}px${opener ? ' ' + opener.name : ''}`, !v.length, v.map((x) => [x.id, x.nodes.slice(0, 4).map((n) => n.target.join(' ') + ' ' + (n.any[0]?.message ?? '').slice(0, 110))])); await c.close(); };
 const D = { width: 1440, height: 820 }, M = { width: 390, height: 844 };
 const summary = (p) => p.click('#sum-open'), routecard = async (p) => { await ctl(p, '#route-open'); }, sheet = (p) => p.locator('.sign').nth(2).click(), menu = (p) => p.click('#menu');
-const jobs = []; for (const t of ['sunset', 'day', 'live']) { for (const path of ['/', '/cv/', '/cv/plain/', '/nope']) jobs.push([path, t, D]); jobs.push(['/', t, M], ['/', t, D, summary], ['/', t, D, routecard], ['/', t, M, sheet], ['/', t, M, menu]); }
-await Promise.all([0, 1, 2, 3].map(async () => { while (jobs.length) await scan(...jobs.shift()); })); // Panels are see-through and axe can't look behind them. So: the real colors of each text, over the hardest thing the bay can put behind it.
+const dashboard = (p) => p.locator('#fold').click(), phonedash = (p) => p.locator('#wheel').click(), keylist = async (p) => { await ctl(p, '#keys-open'); }, game = async (p) => { await p.locator('#tab-trip').click(); await p.locator('#trip-stage .st').waitFor(); };
+const jobs = []; for (const t of ['sunset', 'day', 'live']) { for (const path of ['/', '/cv/', '/cv/plain/', '/nope']) jobs.push([path, t, D]); jobs.push(['/', t, M], ['/', t, D, summary], ['/', t, D, routecard], ['/', t, M, sheet], ['/', t, M, menu], ['/', t, D, dashboard], ['/', t, M, phonedash], ['/', t, D, keylist], ['/', t, D, game], ['/', t, M, game]); }
+await Promise.all([0, 1, 2, 3].map(async () => { while (jobs.length) await scan(...jobs.shift()); }));
+// Panels are see-through and axe can't look behind them. So: the real colors of each text, over the hardest thing the bay can put behind it.
 { const hard = { sunset: ['#FFEDBC', '#FFD27A', '#E8407F'], day: ['#1A1030', '#5F6FA8', '#1F8A96'] };
   for (const sky of ['sunset', 'day']) { const p = await open('/'); await p.waitForTimeout(2600);
     const low = await p.evaluate(([sky, back]) => { document.documentElement.dataset.theme = sky; const num = (s) => { const m = s.match(/[\d.]+/g).map(Number); return m.length < 4 ? [...m, 1] : m; }, hex = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));

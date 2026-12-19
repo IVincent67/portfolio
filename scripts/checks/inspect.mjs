@@ -42,11 +42,12 @@ for (const [w, h, name] of [[390, 844, 'portrait 390x844'], [360, 740, 'portrait
 for (const [w, h] of LAND) {
   const p = await phone(w, h); await p.waitForTimeout(1500);
   await p.evaluate(() => document.getElementById('try').scrollIntoView({ block: 'start', behavior: 'instant' })); await p.waitForTimeout(1200);
-  const r = await p.evaluate(() => { const q = (s) => [...document.querySelectorAll(s)].map((e) => { const b = e.getBoundingClientRect(); return { l: b.left, t: b.top, r: b.right, b: b.bottom, w: b.width, h: b.height }; });
+  const r = await p.evaluate(() => { const q = (s) => [...document.querySelectorAll(s)].map((e) => { const b = e.getBoundingClientRect(); return { l: b.left, t: b.top, r: b.right, b: b.bottom, w: b.width, h: b.height }; }).filter((b) => b.w); /* parts of the other, closed tab have no box */
     return { panel: q('#try')[0], parts: [...q('#try h2'), ...q('#try > div > p'), ...q('#check'), ...q('#shuffle'), ...q('#steps li'), ...q('#steps .mv button'), ...q('#steps .grip')], tg: [...q('#check'), ...q('#shuffle'), ...q('#steps .mv button'), ...q('#steps .grip')], n: document.querySelectorAll('#steps li').length }; });
   const inside = (b) => b.t >= HEAD - 1 && b.b <= h + 1 && b.l >= GUT - 1 && b.r <= w - GUT + 1;
   ok(`game ${w}x${h}: five steps and all parts are inside the screen and the gutters`, r.n === 5 && r.parts.every(inside) && inside(r.panel), { panel: r.panel, bad: r.parts.filter((b) => !inside(b)).slice(0, 3) });
   ok(`game ${w}x${h}: every target is at least 44px`, r.tg.every((b) => b.w >= 43.5 && b.h >= 43.5), r.tg.filter((b) => b.w < 43.5 || b.h < 43.5).slice(0, 3));
+  await p.locator('#tab-trip').tap(); await p.waitForTimeout(500); ok(`game ${w}x${h}: opening the other tab puts the sorting game away`, !(await p.locator('#steps').isVisible()) && await p.locator('#trip-stage').isVisible()); await p.waitForTimeout(700); { const sb = await p.locator('#trip-stage .st').boundingBox(); ok(`game ${w}x${h}: Last trip home shows its Start button without scrolling`, sb && sb.y >= 0 && sb.y + sb.height <= h, sb); }
   ok(`game ${w}x${h}: two columns`, r.parts.some((b) => b.l > w / 2) && r.parts.some((b) => b.r < w / 2 + 40));
   await p.context().close();
 }
@@ -61,18 +62,18 @@ for (const [w, h] of LAND) {
   const after = await order(); ok('grip: a touch drag on the grip moves the step', JSON.stringify(before) !== JSON.stringify(after) && after[0] !== before[0], [before, after]);
   await p.context().close(); }
 
-/* the sky: each swipe is a darker, different sky, the last board is night, and scrolling past the drive also reaches night before the dawn */
+/* measured above the skyline, so the lit face of the clock tower doesn't count as sky. The sky: each swipe is a darker, different sky, the last board is night, and scrolling past the drive also reaches night before the dawn */
 { const p = await phone(390, 844), swipe = await touch(p); await p.waitForTimeout(3600);
-  const sky = () => p.evaluate(() => { const c = document.getElementById('world'), g = c.getContext('2d'), W = c.width, H = c.height, d = g.getImageData(0, Math.floor(H * 0.3), W, Math.floor(H * 0.2)).data; let s = 0, st = 0; for (let i = 0; i < d.length; i += 4) { s += 0.3 * d[i] + 0.59 * d[i + 1] + 0.11 * d[i + 2]; if (d[i] > 190 && d[i + 1] > 190 && d[i + 2] > 190) st++; } return { lum: s / (d.length / 4), stars: st }; });
+  const sky = () => p.evaluate(() => { const c = document.getElementById('world'), g = c.getContext('2d'), W = c.width, H = c.height, d = g.getImageData(0, Math.floor(H * 0.1), W, Math.floor(H * 0.22)).data; const l = []; let st = 0; for (let i = 0; i < d.length; i += 4) { l.push(0.3 * d[i] + 0.59 * d[i + 1] + 0.11 * d[i + 2]); if (d[i] > 190 && d[i + 1] > 190 && d[i + 2] > 190) st++; } l.sort((a, b) => a - b); const e = g.getImageData(0, Math.floor(H * 0.34), W, Math.floor(H * 0.1)).data, m = []; for (let i = 0; i < e.length; i += 4) m.push(0.3 * e[i] + 0.59 * e[i + 1] + 0.11 * e[i + 2]); m.sort((a, b) => a - b); return { lum: l[Math.floor(l.length * 0.8)], low: m[Math.floor(m.length * 0.8)], stars: st }; /* 80th percentile: open sky, not the dark palms that drift through it */ });
   const n = await p.locator('.card').count(); await p.evaluate(() => document.getElementById('experience').scrollIntoView({ block: 'start', behavior: 'instant' })); await p.waitForTimeout(1800);
   const y = await p.evaluate(() => { const b = document.querySelector('.boards').getBoundingClientRect(); return b.top + 60; }); const seq = [await sky()];
   for (let k = 1; k < n; k++) { await swipe(330, y, 60, y); await p.waitForTimeout(1600); seq.push(await sky()); }
   const L = seq.map((s) => Math.round(s.lum * 10) / 10);
-  ok('sky: every swipe makes the sky visibly darker (at least 4 levels each)', seq.length === n && L.slice(1).every((v, i) => L[i] - v >= 4), L);
+  ok('sky: every swipe makes the sky visibly darker, high up or near the skyline', seq.length === n && seq.slice(1).every((v, i) => Math.max(seq[i].lum - v.lum, seq[i].low - v.low) >= 4 && v.lum - seq[i].lum < 2 && v.low - seq[i].low < 2), seq.map((v) => [Math.round(v.lum), Math.round(v.low)]));
   ok('sky: the last board is at night (dark sky, stars out)', L[n - 1] < 30 && seq[n - 1].stars > 5 && seq[0].stars === 0, [L[n - 1], seq[n - 1].stars, seq[0].stars]);
   await p.context().close();
   const q = await phone(390, 844); await q.waitForTimeout(3600); 
-  const skyQ = () => q.evaluate(() => { const c = document.getElementById('world'), g = c.getContext('2d'), W = c.width, H = c.height, d = g.getImageData(0, Math.floor(H * 0.3), W, Math.floor(H * 0.2)).data; let s = 0, st = 0; for (let i = 0; i < d.length; i += 4) { s += 0.3 * d[i] + 0.59 * d[i + 1] + 0.11 * d[i + 2]; if (d[i] > 190 && d[i + 1] > 190 && d[i + 2] > 190) st++; } return { lum: s / (d.length / 4), stars: st }; });
+  const skyQ = () => q.evaluate(() => { const c = document.getElementById('world'), g = c.getContext('2d'), W = c.width, H = c.height, d = g.getImageData(0, Math.floor(H * 0.1), W, Math.floor(H * 0.22)).data; const l = []; let st = 0; for (let i = 0; i < d.length; i += 4) { l.push(0.3 * d[i] + 0.59 * d[i + 1] + 0.11 * d[i + 2]); if (d[i] > 190 && d[i + 1] > 190 && d[i + 2] > 190) st++; } l.sort((a, b) => a - b); return { lum: l[Math.floor(l.length * 0.8)], stars: st }; /* 80th percentile: open sky, not the dark palms that drift through it */ });
   const top = await skyQ(); await q.evaluate(() => document.getElementById('about').scrollIntoView({ block: 'start', behavior: 'instant' })); await q.waitForTimeout(2500); const mid = await skyQ();
   await q.evaluate(() => scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' })); await q.waitForTimeout(2500); const end = await skyQ();
   ok('sky: scrolling past the drive without a swipe reaches night before the contact dawn', mid.lum < 30 && mid.stars > 5 && end.lum > mid.lum + 15 && top.lum > mid.lum + 15, [top, mid, end].map((s) => [Math.round(s.lum), s.stars]));

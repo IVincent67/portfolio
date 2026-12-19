@@ -15,7 +15,7 @@ process.on('uncaughtException', (e) => { console.log('FAIL  group stopped early 
 export const open = async (path, opt = {}) => { const c = await b.newContext({ viewport: { width: 1440, height: 820 }, ...opt }); c.setDefaultTimeout(10000); const p = await c.newPage(); p.errs = []; p.on('pageerror', (e) => p.errs.push(String(e))); p.on('console', (m) => m.type() === 'error' && p.errs.push(m.text())); await p.goto(url + path); await p.waitForTimeout(300); return p; };
 // Buttons and links that something else covers, or that stick out of the screen
 export const blocked = (p) => p.evaluate(async () => { const out = []; const R = document.documentElement; R.style.scrollBehavior = 'auto';
-  for (const e of document.querySelectorAll('a,button,input:not([type=radio]):not([tabindex="-1"]),textarea')) { const s = getComputedStyle(e); if (e.closest('dialog,.skip,[hidden]') || e.matches('.skip') || !e.offsetParent && s.position !== 'fixed' || s.visibility === 'hidden') continue;
+  for (const e of document.querySelectorAll('a,button,input:not([type=radio]):not([tabindex="-1"]),textarea')) { const s = getComputedStyle(e); if (e.closest('dialog,.skip,[hidden]') || e.matches('.skip,.wheel.away') || !e.getClientRects().length || !e.offsetParent && s.position !== 'fixed' || s.visibility === 'hidden') continue;
     e.scrollIntoView({ block: 'center', behavior: 'instant' }); await new Promise((r) => setTimeout(r, 60)); const r = e.getBoundingClientRect(), h = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
     if (!h || !(e.contains(h) || h.contains(e))) out.push((e.textContent || e.id).trim().slice(0, 30) + ' under ' + (h?.className || h?.tagName)); if (r.left < -1 || r.right > innerWidth + 1) out.push('off screen: ' + e.textContent.trim().slice(0, 30)); } scrollTo(0, 0); return out; });
 // Headings and paragraphs sitting on top of each other
@@ -24,7 +24,7 @@ export const overlaps = (p, root) => p.evaluate((q) => { const t = [...document.
 // Opens the dashboard the way a visitor would (the tucked wheel, the Controls button, or More controls) until `sel` shows, then clicks it. Pass false to only open.
 export const ctl = async (p, sel, click = true) => {
   for (let i = 0; i < 4 && !(await p.locator(sel).isVisible()); i++) {
-    for (const o of ['#wheel', '#dash-open', '#fold']) if (await p.locator(o).isVisible()) { if (o === '#dash-open') { await p.evaluate(() => scrollBy(0, -80)); await p.waitForTimeout(450); } await p.click(o); await p.waitForTimeout(400); break; }
+    for (const o of ['#wheel', '#dash-open', '#fold']) if (await p.locator(o).isVisible()) { if (o === '#dash-open') { await p.evaluate(() => scrollBy(0, -80)); await p.waitForTimeout(450); } await p.click(o, { timeout: 2500 }).catch(() => {}); /* hovering the tucked wheel already opens the strip, so its click may find nothing */ await p.waitForTimeout(400); break; }
   }
   if (click) await p.click(sel); return p.locator(sel).isVisible();
 };
