@@ -56,7 +56,7 @@ function move(d: number) {
   if (scrollY === y || (n > 0 ? y + innerHeight >= document.documentElement.scrollHeight - 1 : y <= 0)) halt(); // end of the page
 }
 function frame(t: number) {
-  raf = 0; const dt = Math.min(0.05, (t - last) / 1000) || 0.016; last = t;
+  raf = 0; const dt = Math.min(0.2, (t - last) / 1000) || 0.016; last = t;
   if (paused || blocked() || document.hidden) { halt(); return; }
   const m = vmax(), to = want * m, k = (m / (want ? (gentle() ? 1 : 0.6) : 0.8)) * dt;
   v = v < to ? Math.min(to, v + k) : Math.max(to, v - k);
