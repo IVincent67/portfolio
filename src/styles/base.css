@@ -14,7 +14,7 @@ h1,h2,h3{font-family:var(--head);font-stretch:112%;font-weight:900;letter-spacin
 .ask{display:none;position:fixed;z-index:19;left:.8rem;bottom:.8rem;max-width:calc(100% - 1.6rem);background:var(--ground);border:2px solid var(--amber);border-radius:14px;padding:.3rem .4rem .3rem .9rem;gap:.5rem;align-items:center}.ask p{font-size:.98rem}.ask .x{padding:0;width:44px;font-size:1.4rem;line-height:1}[data-ask] .ask{display:flex}
 /* hero */
 .hero{min-height:100vh;min-height:100svh;padding:6.2rem 0 24vh;padding:6.2rem 0 24svh;display:flex;align-items:center;position:relative}.hero:before{content:"";position:absolute;top:0;left:0;right:0;bottom:0;z-index:-1;background:linear-gradient(90deg,var(--scrim),#0000 72%);-webkit-mask:linear-gradient(#000 62%,#0000 80%);mask:linear-gradient(#000 62%,#0000 80%)}
-.hero h1{font-size:min(10.4vw,16.5vh,9.4rem);font-size:min(10.4vw,16.5svh,9.4rem);line-height:.86;letter-spacing:-.035em}.ln{display:block;overflow:hidden;padding:.04em 0 .06em;margin-bottom:-.06em}.ln>span{display:inline-block}.ln b{font-weight:900;color:var(--amber)}[data-theme=day] .ln b{color:var(--btn)}
+.hero h1{font-size:min(10.4vw,16.5vh,9.4rem);font-size:min(10.4vw,16.5svh,9.4rem);line-height:.86;letter-spacing:-.035em}.ln{display:block;-webkit-clip-path:inset(-.4em -1em 0);clip-path:inset(-.4em -1em 0);padding:.04em 0 .06em;margin-bottom:-.06em}.ln>span{display:inline-block}.ln b{font-weight:900;color:var(--amber)}[data-theme=day] .ln b{color:var(--btn)}
 .hero .role{text-shadow:0 0 3px var(--ground),0 0 8px var(--ground),0 0 18px var(--ground)}.hero .lead{width:fit-content;background:var(--scrim);border-radius:10px;padding:.35rem .7rem;margin-left:-.7rem;font-weight:500}
 .role{font-size:clamp(1.15rem,2.2vw,1.6rem);font-weight:700;margin-top:1rem}.lead{max-width:34em;margin:.3rem 0 1.4rem;font-size:1.14rem}
 [data-motion=full] .ln>span{animation:up 1s cubic-bezier(.16,1,.3,1) both;animation-delay:calc(var(--go,.1s) + var(--l,0)*.11s)}.ln:nth-child(2){--l:1}.ln:nth-child(3){--l:2}@keyframes up{from{transform:translateY(var(--ty,110%)) rotate(var(--rot,5deg));opacity:var(--o0,1)}}
@@ -58,3 +58,5 @@ dialog{border:0;background:#12061Ff2;color:#FFF3E6;width:100vw;height:100vh;heig
 @media(max-width:380px){.panel{padding:1.3rem 1.1rem}}
 @media(min-width:1921px){body{font-size:calc(1.08rem + (100vw - 1920px) * .005)}h2{font-size:calc(3.3rem + (100vw - 1920px) * .008)}.wrap{width:min(calc(1180px + (100vw - 1920px) * .5),100% - 2.4rem)}.hero h1{font-size:min(10.4vw,16.5svh,calc(9.4rem + (100vw - 1920px) * .02))}}
 [data-motion=full]:not([data-gentle]) #steps li.drag.no{animation:none}
+/* Day sky: dark letters can cross dark palm leaves, so they carry a light edge. */
+[data-theme=day] :is(.hero h1,.hero .role,.drive h2,.lost h1){text-shadow:0 0 2px var(--ground),0 0 6px var(--ground),0 0 16px var(--ground),0 0 30px var(--ground)}

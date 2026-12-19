@@ -13,17 +13,17 @@
 .skl li{line-height:1.3}.skl strong{font-weight:800}.skt{color:var(--muted)}
 .flipb,.flipback{display:inline-flex;align-items:center;justify-content:center;min-height:44px;min-width:44px;margin-top:.9rem;padding:0 1.15rem;border:2px solid var(--rule);border-radius:99px;background:var(--lift);color:var(--ink);font:750 1rem/1.1 var(--body);cursor:pointer;transition:background .2s,border-color .2s}
 .flipb:hover,.flipback:hover{border-color:var(--amber)}
-.card:not([data-flipped]) .flipback,.card[data-flipped] .flipb{visibility:hidden}
+.card:not([data-flipped]) .flipback,.card[data-flipped] .flipb,.card[data-off] :is(.flipb,.flipback){visibility:hidden}.card[data-off]{pointer-events:none}
 html:not(.js) .face{grid-area:auto}html:not(.js) .flip{display:block}html:not(.js) .back{margin-top:.8rem}
 /* The flip. Both faces turn about the same centre, so the sign reads as one object. */
 .js .flip{transform-style:preserve-3d;perspective:1600px}
 .js .face{-webkit-backface-visibility:hidden;backface-visibility:hidden;transition:transform .6s cubic-bezier(.34,1.25,.64,1)}
 .js .back{transform:rotateY(180deg);pointer-events:none}
 .js .card[data-flipped] .front{transform:rotateY(-180deg);pointer-events:none}.js .card[data-flipped] .back{transform:rotateY(0);pointer-events:auto}
-/* Reduced motion: a crossfade, no 3D. Motion off: an instant swap. */
-.js[data-gentle] .flip{transform-style:flat;perspective:none}
-.js[data-gentle] .face{transition:opacity .25s}.js[data-gentle] .back,.js[data-gentle] .card[data-flipped] .front,.js[data-gentle] .card[data-flipped] .back{transform:none}
-.js[data-gentle] .back,.js[data-gentle] .card[data-flipped] .front{opacity:0}.js[data-gentle] .card[data-flipped] .back{opacity:1}
+/* Reduced motion and weak devices: a crossfade, no 3D layers. Motion off: an instant swap. */
+.js:is([data-gentle],[data-quality=low]) .flip{transform-style:flat;perspective:none}
+.js:is([data-gentle],[data-quality=low]) .face{transition:opacity .25s}.js:is([data-gentle],[data-quality=low]) .back,.js:is([data-gentle],[data-quality=low]) .card[data-flipped] .front,.js:is([data-gentle],[data-quality=low]) .card[data-flipped] .back{transform:none}
+.js:is([data-gentle],[data-quality=low]) .back,.js:is([data-gentle],[data-quality=low]) .card[data-flipped] .front{opacity:0}.js:is([data-gentle],[data-quality=low]) .card[data-flipped] .back{opacity:1}
 .js[data-motion=calm] .face{transition:none}
 @media(max-height:820px) and (min-width:701px){.face{padding:1.1rem 1.6rem;font-size:1rem}.card h3{font-size:clamp(1.9rem,4vw,2.9rem)}.card ul{margin-top:.5rem}.bco{font-size:clamp(1.6rem,3.4vw,2.4rem)}.flipb,.flipback{margin-top:.6rem}
   .skt{font-size:0;line-height:0}}
@@ -41,7 +41,7 @@ html:not(.js) .face{grid-area:auto}html:not(.js) .flip{display:block}html:not(.j
   .js[data-motion=full] .back>.flipback{grid-column:1;grid-row:4;margin-top:.4rem;justify-self:start}
 }
 @media(max-width:699px),(max-height:499px){
-  .face{padding:1rem 1.1rem .9rem}.bco{font-size:clamp(1.7rem,8vw,2.2rem)}.card ul.skl{margin-top:.6rem}
+  .face{padding:1rem 1.1rem .9rem}.bco{font-size:clamp(1.7rem,8vw,2.2rem)}.card ul.skl{margin-top:.6rem}.skt{font-size:0;line-height:0}
 }
 @media(max-height:499px) and (min-width:600px){
   .js[data-motion=full] .face{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,8fr);grid-template-rows:auto auto auto 1fr;column-gap:1.4rem;align-items:start;padding:.7rem 1.2rem}

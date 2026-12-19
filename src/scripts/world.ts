@@ -1,13 +1,14 @@
 // The living backdrop: one canvas that draws Manila Bay. Scrolling drives the jeepney and moves the clock
 // from sunset, through night, to dawn at the contact form.
 // Frame loop rule: nothing is allocated per frame. Palettes, sprites and layers are made at build time, in small chunks.
-import { $, clamp, smooth, calm, store, road } from './util';
+import { $, clamp, smooth, calm, store, road, phone } from './util';
 import { KEYS, STEPS, SKY_H, SEA_H, makePal, radial, beam, palm, drawJeepney, rr, rng, sheet, lerp, type Key, type Pal } from './world-art';
 
 const LEVELS = ['high', 'medium', 'low'];
 const LAMPS = [0.16, 0.5, 0.84], SPARK_COL = ['#FF4F8B', '#FFB04A', '#2FD9C8', '#FFF3E6'], MAXS = 512;
 interface Rig {
   W: number; H: number; D: number; S: number; T: number;
+  B: number; // height above the phone tab bar: horizon, road and jeepney sit in that part
   sil: (HTMLCanvasElement | null)[]; tin: (HTMLCanvasElement | null)[]; wins: HTMLCanvasElement[]; jeep: HTMLCanvasElement | null;
   sun: HTMLCanvasElement; glow: HTMLCanvasElement; moon: HTMLCanvasElement; lamp: HTMLCanvasElement; beam: HTMLCanvasElement;
   tp: (Pal | null)[]; ts: number[]; done: boolean;
@@ -65,7 +66,8 @@ export function startWorld() {
   /* build: sprites at once, the heavy layers in small chunks. Old layers keep showing until the new set is whole. */
   function newRig(): Rig {
     const W = cv!.clientWidth, H = cv!.clientHeight, D = dprFor(), S = clamp(H / 820, 0.62, 1.5) * (W < 700 ? 0.8 : 1), sr = (W < 700 ? 80 : 118) * S;
-    return { W, H, D, S, T: 1700 * S, sil: [null, null, null], tin: [null, null, null], wins: [], jeep: null,
+    const bar = document.getElementById('tabbar'), B = H - (bar && phone.matches ? 56 : 0);
+    return { W, H, B, D, S, T: 1700 * S, sil: [null, null, null], tin: [null, null, null], wins: [], jeep: null,
       sun: radial(Math.ceil(2 * sr * D), [[0, '#FFEDBC'], [1, '#FFBE5C']], true), glow: radial(192, [[0, 'rgba(255,190,110,.5)'], [0.1765, 'rgba(255,190,110,.5)'], [1, 'rgba(255,190,110,0)']], false),
       moon: radial(Math.ceil(60 * S * D), [[0, '#FFF3DC'], [1, '#FFF3DC']], true), lamp: radial(Math.ceil(168 * S * D), [[0, 'rgba(255,200,120,.38)'], [1, 'rgba(255,190,110,0)']], false), beam: beam(S * D),
       tp: [null, null, null], ts: [-1, -1, -1], done: false, back: null, bp: null, bt: -1 };
@@ -129,7 +131,7 @@ export function startWorld() {
     if (level === 2 && s.D === 1) c.drawImage(im, Math.round(x), Math.round(bottom - h)); else c.drawImage(im, x, bottom - h, s.T, h); } }; // whole pixels need no smoothing
 
   function draw(now: number, dt: number) {
-    const s = L!, { W, H, D, S, T } = s, still = calm(), low = level === 2, mid = level === 1;
+    const s = L!, { W, H, B, D, S, T } = s, still = calm(), low = level === 2, mid = level === 1;
     const nm = skyName || R.dataset.theme || 'sunset'; if (nm !== pn) { pn = nm; P = palFor(nm); }
     for (let k = 0; k < 3; k++) if (s.sil[k] && (s.tp[k] !== P || s.ts[k] !== tintStep())) { tint(s, k); break; } // one layer a frame
     const ti = tintStep(), silh = P.silh[ti];
@@ -137,7 +139,7 @@ export function startWorld() {
     const stars = lerp(P.stars[i0], P.stars[i1], f), win = lerp(P.win[i0], P.win[i1], f), sunK = lerp(P.sun[i0], P.sun[i1], f);
     const G = R.hasAttribute('data-gentle') ? 0.5 : 1;
     c.setTransform(D, 0, 0, D, 0, 0);
-    const hz = H * 0.71, roadY = H * 0.885, wx = (drift + sy * 0.9 + rx) * G;
+    const hz = B * 0.71, roadY = B * 0.885, wx = (drift + sy * 0.9 + rx) * G;
     c.globalAlpha = 1; if (low) backdrop(s, ti, hz, roadY); else c.drawImage(P.atlas, i0, 0, 1, SKY_H, 0, 0, W, hz + 1);
     if (f > 0.003 && !low) { c.globalAlpha = f; c.drawImage(P.atlas, i1, 0, 1, SKY_H, 0, 0, W, hz + 1); c.globalAlpha = 1; }
     if (stars > 0.02) {
@@ -145,7 +147,7 @@ export function startWorld() {
       for (let i = 0; i < n; i++) { c.globalAlpha = stars * (still ? 0.8 : 0.55 + 0.45 * Math.sin(now / 900 + stp[i])); c.fillRect(stx[i] * W + mx * 4, sty[i] * H, sts[i], sts[i]); }
       c.globalAlpha = clamp((stars - 0.45) * 1.8); c.drawImage(s.moon, W * 0.8 + mx * 8 - 30 * S, H * (0.42 - 0.22 * stars) - 30 * S, 60 * S, 60 * S); c.globalAlpha = 1;
     }
-    const sx = W * (W < 700 ? 0.72 : 0.7) + mx * 10, sunY = H * sunK + my * 5, sr = (W < 700 ? 80 : 118) * S;
+    const sx = W * (W < 700 ? 0.72 : 0.7) + mx * 10, sunY = B * sunK + my * 5, sr = (W < 700 ? 80 : 118) * S;
     if (low) { c.save(); c.beginPath(); c.rect(0, 0, W, hz); c.clip(); c.drawImage(s.sun, Math.round(sx - sr), Math.round(sunY - sr), sr * 2, sr * 2); c.restore(); } else { c.drawImage(s.glow, sx - sr * 3.4, sunY - sr * 3.4, sr * 6.8, sr * 6.8); c.drawImage(s.sun, sx - sr, sunY - sr, sr * 2, sr * 2); }
     // gulls
     if (!still && !low && stars < 0.6) { c.strokeStyle = silh; c.lineWidth = 2 * S; c.lineCap = 'round'; c.globalAlpha = 1 - stars * 1.6 > 0 ? 1 - stars * 1.6 : 0;
@@ -170,9 +172,9 @@ export function startWorld() {
     if (win > 0.3 && !low && s.tin[2]) { c.globalCompositeOperation = 'lighter'; c.globalAlpha = win; const ls = 84 * S;
       for (let b = -(((wx + mx * 18) % T) + T) % T; b < W; b += T) for (let i = 0; i < 3; i++) { const x = b + (LAMPS[i] * 1700 + 34) * S, y = roadY - 196 * S; if (x < -200 || x > W + 200) continue; c.drawImage(s.lamp, x - ls, y - ls, ls * 2, ls * 2); }
       c.globalCompositeOperation = 'source-over'; c.globalAlpha = 1; }
-    c.fillStyle = 'rgba(255,214,140,.5)'; const ry = roadY + (H - roadY) * 0.72; for (let x = -((wx * 1.05) % (90 * S)) - 90 * S; x < W; x += 90 * S) c.fillRect(x, ry, 44 * S, 3 * S);
+    c.fillStyle = 'rgba(255,214,140,.5)'; const ry = roadY + (B - roadY) * 0.72; for (let x = -((wx * 1.05) % (90 * S)) - 90 * S; x < W; x += 90 * S) c.fillRect(x, ry, 44 * S, 3 * S);
     if (!s.jeep) return;
-    const jw = 270 * S, jh = 112 * S, park = W < 700 ? W * 0.1 : lerp(W * 0.5, W * 0.12, smooth(sy / (H * 0.8))), jx = lerp(-jw * 1.3, park, 1 - (1 - entered) ** 3) + clamp(vy * 0.02, -30, 60), jy = roadY + (H - roadY) * 0.5 - jh + (still ? 0 : Math.sin(wx / 23) * 1.2);
+    const jw = 270 * S, jh = 112 * S, park = W < 700 ? W * 0.1 : lerp(W * 0.5, W * 0.12, smooth(sy / (H * 0.8))), jx = lerp(-jw * 1.3, park, 1 - (1 - entered) ** 3) + clamp(vy * 0.02, -30, 60), jy = roadY + (B - roadY) * 0.5 - jh + (still ? 0 : Math.sin(wx / 23) * 1.2);
     jX = jx; jY = jy; jW = jw; jH = jh;
     const env = flashT > 0 ? Math.sin(Math.PI * (1 - flashT / 0.35)) : 0, bm = Math.max(win > 0.3 ? win : 0, env);
     if (bm > 0) { const lx = jx + 254 * S, ly = jy + 57 * S;

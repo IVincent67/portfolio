@@ -7,6 +7,8 @@ const drive = $('#experience')!, boards = $('.boards', drive)!, cards = $$('.car
 const n = cards.length; let cur = -1, styled = false, swiped = false;
 const swipe = () => phone.matches && !calm();
 const progress = () => { const b = drive.getBoundingClientRect(); return clamp(-b.top / Math.max(1, b.height - innerHeight)) * (n - 1); };
+// Boards out of view: their buttons are off, but their text stays readable to screen readers.
+const off = (c: HTMLElement, o: boolean) => { c.toggleAttribute('data-off', o); if (o && c.hasAttribute('data-flipped')) setFlip(c, false, false); };
 const mark = (e: number) => {
   fill.style.transform = `scaleX(${(e / (n - 1)).toFixed(4)})`;
   const a = Math.round(e); if (a !== cur) { cur = a; stops.forEach((s, k) => { s.toggleAttribute('data-done', k <= a); if (k === a) s.setAttribute('aria-current', 'step'); else s.removeAttribute('aria-current'); }); }
@@ -18,18 +20,17 @@ function place() {
   if (sw) {
     const x = boards.scrollLeft, e = clamp(x / pitch(), 0, n - 1);
     road.x = x * 0.9; road.p = e / (n - 1); styled = true;
-    cards.forEach((c, k) => { c.style.visibility = Math.abs(k - e) >= 0.98 ? 'hidden' : 'visible'; if (c.style.visibility === 'hidden' && c.hasAttribute('data-flipped')) setFlip(c, false, false); });
+    cards.forEach((c, k) => off(c, Math.abs(k - e) >= 0.98));
     mark(e); return;
   }
   road.x = 0; road.p = -1;
   const p = calm() ? n - 1 : progress(), i = Math.min(n - 2, Math.floor(p)), e = i + smooth((p - i - 0.28) / 0.6);
-  if (calm()) { cards.forEach((c) => { c.style.cssText = ''; }); styled = false; }
+  if (calm()) { cards.forEach((c) => { c.style.cssText = ''; off(c, false); }); styled = false; }
   else {
     styled = true;
-    if (gentle()) cards.forEach((c, k) => { const d = k - e; c.style.transform = `translate3d(${(d * 10).toFixed(1)}px,0,0)`; c.style.opacity = String(clamp(1 - Math.abs(d) * 1.4)); c.style.visibility = Math.abs(d) > 0.7 ? 'hidden' : 'visible'; });
-    else { const gap = Math.max(cards[0].offsetWidth + 48, innerWidth * 0.94, 680); cards.forEach((c, k) => { const d = k - e; c.style.transform = `translate3d(${(d * gap).toFixed(1)}px,${(Math.abs(d) * 14).toFixed(1)}px,0) rotate(${(d * 2.4).toFixed(2)}deg)`; c.style.opacity = ''; c.style.visibility = Math.abs(d) >= 0.98 ? 'hidden' : 'visible'; }); }
+    if (gentle()) cards.forEach((c, k) => { const d = k - e; c.style.transform = `translate3d(${(d * 10).toFixed(1)}px,0,0)`; c.style.opacity = String(clamp(1 - Math.abs(d) * 1.4)); off(c, Math.abs(d) > 0.7); });
+    else { const gap = Math.max(cards[0].offsetWidth + 48, innerWidth * 0.94, 680); cards.forEach((c, k) => { const d = k - e; c.style.transform = `translate3d(${(d * gap).toFixed(1)}px,${(Math.abs(d) * 14).toFixed(1)}px,0) rotate(${(d * 2.4).toFixed(2)}deg)`; c.style.opacity = Math.abs(d) >= 0.98 ? '0' : ''; off(c, Math.abs(d) >= 0.98); }); }
   }
-  cards.forEach((c) => { if (c.style.visibility === 'hidden' && c.hasAttribute('data-flipped')) setFlip(c, false, false); });
   mark(e);
 }
 // The scroller can be reached by keyboard only while it scrolls.
