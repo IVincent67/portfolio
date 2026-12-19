@@ -1,0 +1,38 @@
+---
+import Base from '../../layouts/Base.astro';
+import PersonLd from '../../components/PersonLd.astro';
+import '../../styles/cv-plain.css';
+import { profile, jobs, cvSkills, education, range } from '../../data/profile';
+const file = '/Ian-Vincent-Geyrozaga-CV-Plain.pdf';
+---
+<Base title={`CV, plain version | ${profile.name}`}>
+  <PersonLd slot="head" />
+  <div class="pl">
+    <div class="plbar noprint">
+      <a href="/cv/">Back to the CV</a>
+      <a id="dl-plain" href={file} download>Download plain version</a>
+      <button id="print" type="button">Print</button>
+    </div>
+    <main class="plpage" id="main">
+      <h1>{profile.name}</h1>
+      <p class="plrole">{profile.role}</p>
+      <p class="plcontact">{profile.location} | {profile.linkedin} | {Astro.site?.href}</p>
+      <h2>Summary</h2>
+      <p>{profile.summary}</p>
+      <h2>Experience</h2>
+      {[...jobs].reverse().map((j) => (
+        <div class="job">
+          <p class="jh"><strong>{j.company}, {j.role}</strong><span class="dt">{range(j)}{j.note && ` (${j.note})`}</span></p>
+          <ul>{j.points.map((p) => <li>{p}</li>)}</ul>
+        </div>
+      ))}
+      <h2>Skills</h2>
+      <ul>{cvSkills.map((s) => <li>{s}</li>)}</ul>
+      <h2>Education</h2>
+      <p class="jh"><strong>{education.school}, {education.degree}</strong><span class="dt">{education.year}</span></p>
+      <h2>Languages</h2>
+      <p>{profile.languages.join(', ')}</p>
+    </main>
+    <script>document.getElementById('print')?.addEventListener('click', () => window.print());</script>
+  </div>
+</Base>

@@ -1,0 +1,6 @@
+import { b, close, done, existsSync, join, ok, open, blocked, overlaps, shotDiff, readFileSync, walk, DIST } from './kit.mjs';
+await Promise.all([[360, 740], [390, 844], [768, 1024], [1280, 640], [1536, 735], [1920, 1080]].map(async ([w, h]) => { for (const path of ['/', '/cv/', '/nope']) { const p = await open(path, { viewport: { width: w, height: h }, hasTouch: w < 800 }); await p.waitForTimeout(1500);
+  const s = await p.evaluate(() => { const h1 = document.querySelector('h1'), cut = [...h1.querySelectorAll('.ln')].some((l) => l.firstElementChild.getBoundingClientRect().right > l.getBoundingClientRect().right + 1); return { over: document.documentElement.scrollWidth - innerWidth, cut }; }); ok(`${path} at ${w}x${h}: nothing cut off or scrolling sideways`, s.over <= 0 && !s.cut, s);
+  if (path === '/') { const fit = []; await p.evaluate(() => (document.documentElement.style.scrollBehavior = 'auto')); for (const i of [0, 1, 5]) { await p.locator('[data-stop]').nth(i).click(); await p.waitForTimeout(300); const g = await p.evaluate((k) => Math.round(document.querySelector('.stops').getBoundingClientRect().top - document.querySelectorAll('.card')[k].getBoundingClientRect().bottom), i); if (g < 0) fit.push([i, g]); } ok(`drive at ${w}x${h}: boards fit above the timeline`, !fit.length, fit); }
+  await p.context().close(); } }));
+await done();

@@ -2,8 +2,8 @@
 import { profile, education } from '../data/profile';
 ---
 <section class="wrap panel about" id="about" aria-labelledby="about-h">
-  <h2 id="about-h" class="rv">What he’s after</h2>
-  <p class="obj rv">{profile.objective}</p>
+  <h2 id="about-h" class="rv">{profile.aboutHeading}</h2>
+  <p class="obj rv">{profile.about}</p>
   <dl>
     <div class="rv"><dt>Education</dt><dd><strong>{education.school}</strong>{education.degree}. Graduated {education.year}.</dd></div>
     <div class="rv"><dt>Languages</dt><dd><strong>{profile.languages.join(' and ')}</strong></dd></div>

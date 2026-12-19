@@ -2,27 +2,29 @@
 import Base from '../layouts/Base.astro';
 import PersonLd from '../components/PersonLd.astro';
 import '../styles/cv.css';
-import { profile, jobs, cvSkills, education, month } from '../data/profile';
+import { profile, jobs, cvSkills, education, range } from '../data/profile';
 const file = '/Ian-Vincent-Geyrozaga-CV.pdf';
+const plain = '/Ian-Vincent-Geyrozaga-CV-Plain.pdf';
 ---
 <Base title={`CV | ${profile.name}`}>
   <PersonLd slot="head" />
   <div class="cvsky" aria-hidden="true"><i></i></div>
   <div class="cvbar">
     <a class="chip" href="/">Back to the site</a>
-    <span><a class="btn sm" id="dl" href={file} download>Download PDF</a><button class="chip" id="print" type="button">Print</button></span>
+    <span class="acts"><a class="btn sm" id="dl" href={file} download>Download PDF</a><a class="chip" id="dl-plain" href={plain} download>Download plain version</a><button class="chip" id="print" type="button">Print</button></span>
   </div>
   <main class="paper" id="main">
-    <div class="cvhead"><h1>{profile.name}</h1><p>{profile.role}</p></div>
+    <div class="cvhead"><h1 class="ian">{profile.name}</h1><p>{profile.role}</p></div>
     <aside>
       <section><h2>Contact</h2><p>{profile.location}</p><p><a href={profile.linkedin}>LinkedIn profile</a></p><p><a href={Astro.site?.href}>{Astro.site?.host}</a></p></section>
-      <section><h2>Profile</h2><p>{profile.objective}</p></section>
+      <section><h2>Summary</h2><p>{profile.summary}</p></section>
       <section><h2>Skills</h2><ul>{cvSkills.map((s) => <li>{s}</li>)}</ul></section>
       <section><h2>Education</h2><p><strong>{education.school}</strong></p><p>{education.degree}</p><p>Graduated {education.year}</p></section>
       <section><h2>Languages</h2><p>{profile.languages.join(', ')}</p></section>
+      <section class="noprint"><p><a href="/cv/plain/">Read the plain version</a></p></section>
     </aside>
     <div class="jobs"><h2>Work experience</h2>
-      {[...jobs].reverse().map((j) => <article><p class="d">{month(j.start)} to {month(j.end)}</p><h3>{j.role}</h3><p class="c">{j.company}</p><ul>{j.points.map((p) => <li>{p}</li>)}</ul></article>)}
+      {[...jobs].reverse().map((j) => <article><p class="d">{range(j)}{j.note && <span class="jnote"> ({j.note})</span>}</p><h3>{j.role}</h3><p class="c">{j.company}</p><ul>{j.points.map((p) => <li>{p}</li>)}</ul></article>)}
     </div>
   </main>
   <script>document.getElementById('print')?.addEventListener('click', () => window.print());</script>

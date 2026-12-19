@@ -1,9 +1,9 @@
 ---
-import { skills, jobs } from '../data/profile';
+import { skills, jobs, profile } from '../data/profile';
 const name = (id: string) => jobs.find((j) => j.id === id)!.company;
 ---
 <section class="wrap panel" id="skills" aria-labelledby="skills-h">
-  <h2 id="skills-h" class="rv">Skills, and where he used them</h2>
+  <h2 id="skills-h" class="rv">{profile.skillsHeading}</h2>
   <div class="signs">
     <div class="tabs" role="tablist" aria-label="Skills" aria-orientation="vertical">
       {skills.map((s, i) => <button class="sign rv" style={`--i:${i}`} role="tab" id={`t${i}`} aria-controls={`p${i}`} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1} type="button">{s.name}</button>)}

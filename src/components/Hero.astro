@@ -3,9 +3,9 @@ import { profile } from '../data/profile';
 ---
 <section class="hero">
   <div class="wrap">
-    <h1 aria-label={profile.name}><span class="ln" aria-hidden="true"><span><b>I</b>an</span></span><span class="ln" aria-hidden="true"><span><b>V</b>incent</span></span><span class="ln" aria-hidden="true"><span>Geyrozaga</span></span></h1>
+    <h1 class="ian" aria-label={profile.name}><span class="ln" aria-hidden="true"><span><b>I</b>an</span></span><span class="ln" aria-hidden="true"><span><b>V</b>incent</span></span><span class="ln" aria-hidden="true"><span>Geyrozaga</span></span></h1>
     <p class="role">{profile.role}</p>
     <p class="lead">{profile.intro}</p>
-    <div class="row"><a class="btn" href="#experience">Start the drive</a><a class="btn alt" href="/cv/">View CV</a></div>
+    <div class="row"><a class="btn" href="#experience">{profile.buttons.start}</a><button type="button" class="btn alt" id="sum-open">{profile.buttons.sum}</button><a class="btn alt" href="/cv/">{profile.buttons.cv}</a></div>
   </div>
 </section>

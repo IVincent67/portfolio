@@ -1,0 +1,20 @@
+.hero h1.ian{view-transition-name:ian-name}
+.jnote{color:var(--muted);font-weight:500}
+/* Up to four bullets per board. Tighter lists keep each board above the timeline. */
+.card ul{gap:.25rem}.card li{line-height:1.35}
+@media(max-height:820px) and (min-width:701px){.card{padding:1.1rem 1.6rem}.card h3{font-size:clamp(1.9rem,4vw,2.9rem)}.card{font-size:1rem}.card ul{margin-top:.5rem}}
+/* Short wide screens: two columns, dates and role left, bullets right. */
+@media(max-height:800px) and (min-width:701px){
+  .js[data-motion=full] .card{width:min(1000px,100vw - 2.4rem);left:calc(50% - min(500px,50vw - 1.2rem));display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);column-gap:2rem;align-items:start;padding:1rem 1.6rem}
+  .js[data-motion=full] .card>ul{grid-column:2;grid-row:1/span 3;margin-top:.2rem}
+  .js[data-motion=full] .card h3{font-size:clamp(1.8rem,3.6vw,2.6rem);margin:.1rem 0 .2rem}
+  .js[data-motion=full] .card .jrole{font-size:1.02rem}
+}
+.jnote{font-size:max(15px,.85em)}
+/* Phones keep the current layout for now, only tighter so four bullets fit. */
+@media(max-width:700px){
+  .js[data-motion=full] .card{padding:.8rem 1rem}
+  .js[data-motion=full] .card h3{font-size:1.75rem;margin:.05rem 0 .1rem}
+  .js[data-motion=full] .card,.js[data-motion=full] .card .jrole{font-size:.95rem}
+  .js[data-motion=full] .card ul{margin-top:.4rem;gap:.15rem;padding-left:1rem}.card li{line-height:1.25}
+}

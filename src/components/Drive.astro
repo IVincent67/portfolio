@@ -1,13 +1,14 @@
 ---
-import { jobs, month } from '../data/profile';
+import { jobs, month, profile } from '../data/profile';
+import '../styles/drive.css';
 ---
 <section class="drive" id="experience" aria-labelledby="drive-h" style={`--n:${jobs.length}`}>
   <div class="pin">
-    <h2 id="drive-h" class="wrap">The drive so far</h2>
+    <h2 id="drive-h" class="wrap">{profile.driveHeading}</h2>
     <ol class="boards">
       {jobs.map((j) => (
         <li class="card" id={`job-${j.id}`}>
-          <p class="when"><time datetime={j.start}>{month(j.start)}</time> to {j.end ? <time datetime={j.end}>{month(j.end)}</time> : 'now'}</p>
+          <p class="when"><time datetime={j.start}>{month(j.start)}</time> to {j.end ? <time datetime={j.end}>{month(j.end)}</time> : 'now'}{j.note && <span class="jnote"> ({j.note})</span>}</p>
           <h3>{j.company}</h3>
           <p class="jrole">{j.role}</p>
           <ul>{j.points.map((p) => <li>{p}</li>)}</ul>

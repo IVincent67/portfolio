@@ -1,0 +1,46 @@
+// The approved wording, the two PDFs, the privacy rules and the size budget.
+import { execFileSync } from 'node:child_process';
+import { gzipSync } from 'node:zlib';
+import { DIST, done, join, ok, open, readFileSync, walk } from './kit.mjs';
+// Newest first: company, role, bullets
+const CV = [
+  ['ReSource Pro', 'Analyst / Onboarding Specialist', ['Analyze existing workflows and convert them into one standardized procedure format', 'Improve consistency and compliance across operational procedures', 'Support smoother transitions for new employees and accounts']],
+  ['MicroSourcing', 'Analyst', ['Processed high-volume data entries with 99% accuracy', 'Evaluated business processes to identify inefficiencies', 'Trained and audited agents to verify compliance', 'Supported cross-departmental operations under tight deadlines']],
+  ['Infosys', 'Process Specialist / Contact Center Team Lead', ['Managed daily operations, monitored KPIs and checked process compliance', 'Coached and developed team members and resolved escalations', 'Improved performance while maintaining service and quality standards']],
+  ['Cognizant', 'Senior Process Executive / Trainer', ['Managed personal insurance accounts across auto, home and property portfolios', 'Coached teams to deliver customer interactions aligned with company goals', 'Taught methods for strengthening customer trust and improving retention']],
+  ['Concentrix', 'Subject Matter Expert / Assistant Team Leader / Trainer', ['Led and mentored a team focused on resolving customer queries on the first call', 'Trained prospective team leads for Sprint/T-Mobile', 'Provided hands-on guidance to raise team performance and service quality']],
+  ['Sitel', 'Retention / Email / Chat Agent', ['Managed nationwide news distribution and addressed reader feedback directly', 'Built customer trust through clear communication and responsive support, contributing to improved retention']],
+];
+const SUMMARY = 'Analyst and onboarding specialist with BPO experience since 2018 in customer support, personal insurance, training, team leadership and process documentation. Trained agents and prospective team leads, monitored KPIs, and processed high-volume data entries with 99% accuracy.';
+const HOME = [
+  'Six companies since 2018. Agent, trainer, team lead, analyst. Today he turns existing workflows into one standard procedure.', 'Start the drive', '60-second version', 'View CV', 'Six stops, one road',
+  'In BPO since', 'Companies on the route', 'Data entry accuracy at MicroSourcing', 'Skills, and where he earned them',
+  'Team supervision', 'Supervised teams and managed performance, first as assistant team leader, then as contact center team lead.', 'Coaching and mentoring', 'Developed agents and trained the people who would lead teams next.',
+  'Hitting KPIs', 'Monitored the numbers and motivated teams to reach them.', 'Procedure conversion', 'Converts non-standard procedures into one standard format.', 'Communication', 'Built on email, chat and training work.',
+  'Adaptability', 'Worked to tight deadlines across departments.', 'Problem-solving', 'Resolved escalations and found inefficiencies in live processes.', 'Insurance knowledge', 'Knows how personal and commercial insurance work.',
+  'Fix the procedure', 'Ian turns scattered steps into one standard procedure. These five are out of order. Put them right.', "What he's looking for", 'An organization that recognizes hard work and trusts him with responsibility and challenge.',
+  'Flag him down', 'Write a short message. Ian replies by email.',
+  'Ian Vincent Geyrozaga is an analyst and onboarding specialist at ReSource Pro. He has worked in BPO since 2018, across customer support, personal insurance, training, team leadership and process work. At Infosys he managed daily operations and monitored KPIs. At MicroSourcing he processed high-volume data entries with 99% accuracy. He holds a BS in Office Administration, major in Medical Transcription, from the Polytechnic University of the Philippines, and speaks English and Filipino.',
+];
+const JOB = CV.flatMap(([c, r, l]) => [c, r, ...l]), BULLETS = CV.flatMap((j) => j[2]);
+const flat = (s) => s.replace(/[’‘]/g, "'").replace(/\s+/g, ' '), miss = (t, l) => l.filter((x) => !t.includes(flat(x)));
+// All words on the page, hidden panels and dialogs included
+const text = async (path) => { const p = await open(path); const t = flat(await p.evaluate(() => [...document.body.querySelectorAll('*')].filter((e) => !e.closest('script,style')).flatMap((e) => [...e.childNodes].filter((n) => n.nodeType === 3).map((n) => n.textContent)).join(' '))); await p.context().close(); return t; };
+const home = await text('/'), cv = await text('/cv/'), plain = await text('/cv/plain/');
+{ const m = miss(home, [...HOME, ...JOB]); ok('wording: home matches the approved text', !m.length, m); }
+for (const [n, t] of [['CV', cv], ['plain CV', plain]]) { const m = miss(t, [SUMMARY, ...JOB]); ok(`wording: ${n} matches the approved text`, !m.length, m); }
+const files = walk(DIST), own = files.filter((f) => /\.(html|js|css|txt|svg)$/.test(f)).map((f) => readFileSync(f, 'utf8')).join('\n');
+ok('wording: no em dash in any page or script', !/\u2014|&mdash;|\\u2014/.test(own));
+ok('wording: en dashes only in CV date ranges', !/\u2013/.test(home) && !(cv + plain).replace(/[A-Z][a-z]{2} \d{4} \u2013 ([A-Z][a-z]{2} \d{4}|Present)/g, '').includes('\u2013'));
+ok('wording: no exclamation marks on the pages', !/!/.test(home + cv + plain)); ok('wording: "Present" for the current job on both CVs', [cv, plain].every((t) => /Mar 2026 \u2013 Present/.test(t)));
+
+const pdf = (f, ...a) => execFileSync('pdftotext', ['-enc', 'UTF-8', ...a, join(DIST, f), '-'], { encoding: 'utf8' }), A = 'Ian-Vincent-Geyrozaga-CV.pdf', B = 'Ian-Vincent-Geyrozaga-CV-Plain.pdf', pages = (pdf(A).match(/\f/g) || []).length;
+const lost = (t, l) => { let i = -1; return l.filter((x) => { const k = t.indexOf(flat(x), i + 1); if (k < 0) return true; i = k; return false; }); }; // strings missing or out of order
+ok('PDF: the designed CV is one page', pages === 1, pages); for (const f of [A, B]) { const m = miss(flat(pdf(f)), [SUMMARY, ...BULLETS]); ok(`PDF: ${f} has the summary and every bullet`, !m.length, m); }
+{ const t = flat(pdf(B)), x = t.indexOf('Experience '), h = lost(t, ['Summary', 'Experience', 'Skills', 'Education', 'Languages']), m = lost(t.slice(Math.max(0, x)), CV.flatMap(([c, , l]) => [c, ...l])); ok('PDF: plain headings are standard and in order', !h.length, h); ok('PDF: plain text keeps every job and its bullets in order', x > 0 && !m.length, m); }
+const all = own + pdf(A) + pdf(B);
+ok('privacy: nothing private in pages, scripts or PDFs', !/(\+63|\b0)9\d{2}[ -]?\d{3}[ -]?\d{4}\b|[\w.+-]+@(gmail|yahoo|outlook|hotmail)\.|Meralco/i.test(all)); ok('wording: no "virtual assistant" in pages or PDFs', !/virtual assistant/i.test(all)); ok('build: the device preview page is not published', !files.some((f) => /devices/i.test(f)));
+const gz = (re) => files.filter((f) => re.test(f)).reduce((n, f) => n + gzipSync(readFileSync(f)).length, 0) / 1024, js = gz(/\.js$/), css = gz(/\.css$/), html = readFileSync(join(DIST, 'index.html'), 'utf8');
+const pre = [...html.matchAll(/<link[^>]+rel="preload"[^>]*>/g)].map((m) => m[0].match(/href="([^"]+)"/)[1]), font = pre.reduce((n, f) => n + readFileSync(join(DIST, f)).length, 0) / 1024; // woff2 is already compressed
+console.log(`      gzipped: JavaScript ${js.toFixed(1)} KB, CSS ${css.toFixed(1)} KB (every file counted), fonts ${font.toFixed(1)} KB`); ok('budget: JavaScript within 45 KB', js <= 45, js); ok('budget: CSS within 14 KB', css <= 14, css); ok('budget: two fonts preloaded, within 95 KB', pre.length === 2 && font <= 95, [pre, font]);
+await done();
