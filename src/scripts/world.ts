@@ -15,12 +15,13 @@ interface Rig {
 }
 
 /* shared state, for the exports below */
-let skyName = '', fixedT: number | null = null, flashT = 0, jX = -9999, jY = -9999, jW = 0, jH = 0, wake = () => {};
+let skyName = '', fixedT: number | null = null, snapNow = false, flashT = 0, jX = -9999, jY = -9999, jW = 0, jH = 0, wake = () => {};
 const pals = new Map<string, Pal>();
 const palFor = (n: string) => { let p = pals.get(n); if (!p) { p = makePal(KEYS[n] ?? KEYS.sunset); pals.set(n, p); } return p; };
 // A later package can add a sky (a list of keys like the ones in world-art) and switch to it.
 export function addSky(name: string, keys: Key[]) { KEYS[name] = keys; pals.delete(name); wake(); }
-export function setSky(name: string | null, fixedTime: number | null = null) { skyName = name ?? ''; fixedT = fixedTime; wake(); }
+// snap: jump to the time at once instead of easing there (the first call of the live sky).
+export function setSky(name: string | null, fixedTime: number | null = null, snap = false) { skyName = name ?? ''; fixedT = fixedTime; if (snap) snapNow = true; wake(); }
 export const jeepAt = (x: number, y: number) => x >= jX && x <= jX + jW && y >= jY && y <= jY + jH;
 export function flash() { flashT = 0.35; wake(); }
 
@@ -69,7 +70,7 @@ export function startWorld() {
       moon: radial(Math.ceil(60 * S * D), [[0, '#FFF3DC'], [1, '#FFF3DC']], true), lamp: radial(Math.ceil(168 * S * D), [[0, 'rgba(255,200,120,.38)'], [1, 'rgba(255,190,110,0)']], false), beam: beam(S * D),
       tp: [null, null, null], ts: [-1, -1, -1], done: false, back: null, bp: null, bt: -1 };
   }
-  const tintStep = () => { const q = level === 2 ? 4 : 1; return Math.min(STEPS - 1, Math.round((time * (STEPS - 1)) / q) * q); };
+  const tintStep = () => { const q = level === 2 ? (skyName === 'live' ? 2 : 4) : 1; return Math.min(STEPS - 1, Math.round((time * (STEPS - 1)) / q) * q); };
   function tint(s: Rig, k: number) {
     const from = s.sil[k]!, to = s.tin[k]!, ti = tintStep(), t = to.getContext('2d')!;
     t.globalCompositeOperation = 'copy'; t.drawImage(from, 0, 0); t.globalCompositeOperation = 'source-in';
@@ -183,7 +184,7 @@ export function startWorld() {
 
   function frame(now: number) {
     raf = 0; if (!L || paused || document.hidden) return;
-    const still = calm();
+    const still = calm(); if (snapNow) { snapNow = false; time = target(); }
     if (level === 2 && !still && now - lastDraw < 28) { queue(); return; } // 30 frames a second
     const iv = last && !still ? now - (level === 2 ? lastDraw : last) : 0, dt = Math.min(0.05, (now - last) / 1000 || 0.016); last = now; lastDraw = now;
     const t0 = performance.now(), gent = R.hasAttribute('data-gentle');
@@ -213,7 +214,7 @@ export function startWorld() {
     queue();
   };
   document.addEventListener('world:party', () => { for (let i = 0; i < 7; i++) setTimeout(() => burst((L?.W ?? 800) * (0.15 + Math.random() * 0.7), (L?.H ?? 600) * (0.12 + Math.random() * 0.3)), i * 260); });
-  addEventListener('click', (e) => { const t = e.target as Element; if (!t.closest('a,button,input,select,textarea,label,.panel,.card,summary,li,dialog') && L && e.clientY < L.H * 0.7) burst(e.clientX, e.clientY); });
+  addEventListener('click', (e) => { const t = e.target as Element; if (!t.closest('a,button,input,select,textarea,label,.panel,.card,summary,li,dialog') && !jeepAt(e.clientX, e.clientY) && L && e.clientY < L.H * 0.7) burst(e.clientX, e.clientY); });
   document.fonts?.ready.then(() => { if (L?.jeep) L.jeep = drawJeepney(L.S * L.D * 0.6); queue(); });
 
   // The hero and the measuring wait for the loading screen to leave.

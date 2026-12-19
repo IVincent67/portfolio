@@ -12,7 +12,7 @@ export const done = async () => { await b.close(); close(); process.exit(bad ? 1
 // A group that throws has failed. It must never look like a shorter, green run.
 process.on('unhandledRejection', (e) => { console.log('FAIL  group stopped early  -> ' + String(e).slice(0, 400)); process.exit(1); });
 process.on('uncaughtException', (e) => { console.log('FAIL  group stopped early  -> ' + String(e).slice(0, 400)); process.exit(1); });
-export const open = async (path, opt = {}) => { const c = await b.newContext({ viewport: { width: 1440, height: 820 }, ...opt }); const p = await c.newPage(); p.errs = []; p.on('pageerror', (e) => p.errs.push(String(e))); p.on('console', (m) => m.type() === 'error' && p.errs.push(m.text())); await p.goto(url + path); await p.waitForTimeout(300); return p; };
+export const open = async (path, opt = {}) => { const c = await b.newContext({ viewport: { width: 1440, height: 820 }, ...opt }); c.setDefaultTimeout(10000); const p = await c.newPage(); p.errs = []; p.on('pageerror', (e) => p.errs.push(String(e))); p.on('console', (m) => m.type() === 'error' && p.errs.push(m.text())); await p.goto(url + path); await p.waitForTimeout(300); return p; };
 // Buttons and links that something else covers, or that stick out of the screen
 export const blocked = (p) => p.evaluate(async () => { const out = []; const R = document.documentElement; R.style.scrollBehavior = 'auto';
   for (const e of document.querySelectorAll('a,button,input:not([type=radio]):not([tabindex="-1"]),textarea')) { const s = getComputedStyle(e); if (e.closest('dialog,.skip,[hidden]') || e.matches('.skip') || !e.offsetParent && s.position !== 'fixed' || s.visibility === 'hidden') continue;

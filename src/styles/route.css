@@ -1,0 +1,41 @@
+/* Route card: a paper jeepney ticket with a perforated stub. The paper is the same in every theme. */
+.pop-in.tk{--paper:#FFF1DC;--tink:#2A1038;--tmute:#5D4168;width:min(560px,100vw - 1.6rem);padding:14px;background:none;box-shadow:none;border:0;color:var(--tink)}
+.tk-in{filter:drop-shadow(0 8px 14px #0008)}
+.tk-top,.tk-body,.tk-stub{background-color:var(--paper);position:relative;color:var(--tink)}
+.tk-top{padding:1.3rem 1.5rem .2rem;border-radius:18px 18px 0 0;border-bottom:0}
+.tk-top:before{content:"";position:absolute;left:0;right:0;top:0;height:8px;border-radius:18px 18px 0 0;background:repeating-linear-gradient(90deg,#B8174F 0 18px,#8A4B00 18px 36px,#0B7A74 36px 54px)}
+.tk-tag{font:850 .8rem/1 var(--head);font-stretch:112%;letter-spacing:.14em;text-transform:uppercase;color:#6E2B55;margin-top:.5rem}
+.pop-in.tk h2{font-size:clamp(1.9rem,6vw,2.6rem);color:var(--tink);margin:.35rem 0 .1rem}
+.tk-sub{color:var(--tmute);font-size:1rem;margin:0 0 .2rem}
+.tk-body{padding:.9rem 1.2rem 1.1rem}
+/* the tear line: dots across, a half circle cut out at each end */
+.tk-body,.tk-stub{background-repeat:no-repeat}
+.tk-body{background-image:radial-gradient(circle 11px at 0 100%,#0000 10.5px,var(--paper) 11px),radial-gradient(circle 11px at 100% 100%,#0000 10.5px,var(--paper) 11px);background-position:left top,right top;background-size:51% 100%,51% 100%}
+.tk-stub{background-image:radial-gradient(circle 11px at 0 0,#0000 10.5px,var(--paper) 11px),radial-gradient(circle 11px at 100% 0,#0000 10.5px,var(--paper) 11px);background-position:left top,right top;background-size:51% 100%,51% 100%;border-radius:0 0 18px 18px;padding:1.1rem 1.5rem 1.2rem;display:flex;flex-wrap:wrap;gap:.7rem 1rem;align-items:center;justify-content:space-between}
+.tk-body:after{content:"";position:absolute;left:18px;right:18px;bottom:-2px;height:4px;background:radial-gradient(circle,#7A6483 1.6px,#0000 2.1px) 0 0/10px 4px repeat-x}
+.stamps{list-style:none;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:.4rem .3rem;margin:0}
+.stamp{display:block}
+.slot{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100px;padding:.35rem 0;color:var(--tmute);text-decoration:none;border-radius:14px}
+a.slot:not([href]){cursor:default}
+.ring{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.15rem;width:92px;height:92px;border-radius:50%;border:2.5px dashed #7A6483;font-size:.85rem;color:var(--tmute);transform:rotate(var(--r,0deg))}
+.ring svg{display:none}
+.ring b{font:750 .88rem/1 var(--body);letter-spacing:.02em}
+a.slot[href]:hover .ring{background:#2A103812}
+.stamp[data-on] .ring{border:3px solid var(--ink);color:var(--ink);box-shadow:inset 0 0 0 4px var(--paper),inset 0 0 0 6px var(--ink);background:#fffbe9;opacity:.94}
+.stamp[data-on] .ring svg{display:block}
+.stamp[data-on] .ring b{font:850 .74rem/1 var(--head);font-stretch:100%;letter-spacing:.03em;text-transform:uppercase}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap}
+.tk-pg{font:850 1.15rem/1.2 var(--head);font-stretch:105%;color:var(--tink)}
+.tk-act{display:flex;gap:.6rem}
+.pop .tk-btn{background:var(--tink);border-color:var(--tink);color:#FFF1DC}
+.pop .tk-btn:focus-visible,.slot:focus-visible{outline:3px solid #0B5E59;outline-offset:3px}
+.stamp.thump .ring{animation:thump .55s cubic-bezier(.2,.8,.3,1) both}
+@keyframes thump{0%{transform:rotate(var(--r,0deg)) scale(1.5);opacity:0}55%{transform:rotate(var(--r,0deg)) scale(.94);opacity:.94}78%{transform:rotate(var(--r,0deg)) scale(1.03)}100%{transform:rotate(var(--r,0deg)) scale(1);opacity:.94}}
+@media(max-width:430px){.ring{width:84px;height:84px}.tk-top{padding-inline:1.1rem}.tk-body{padding-inline:.5rem}.tk-stub{padding-inline:1.1rem}}
+
+/* the small toast: bottom of the screen, above any tab bar, never in the way of a tap */
+.toast{position:fixed;left:50%;bottom:1.4rem;z-index:60;transform:translate(-50%,12px);opacity:0;pointer-events:none;background:#FFF1DC;color:#2A1038;border:2px solid #2A1038;border-radius:99px;padding:.5rem 1.1rem;font-weight:750;font-size:1rem;line-height:1.3;max-width:calc(100vw - 1.6rem);transition:opacity .25s,transform .35s cubic-bezier(.16,1,.3,1);visibility:hidden}
+.toast[data-show]{opacity:1;transform:translate(-50%,0);visibility:visible}
+@media(max-width:820px){.toast{bottom:calc(5.6rem + env(safe-area-inset-bottom,0px))}}
+html[data-motion=calm] .toast,html[data-gentle] .toast{transition:opacity .2s}
+html[data-motion=calm] .toast{transition:none}

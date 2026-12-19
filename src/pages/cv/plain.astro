@@ -33,6 +33,6 @@ const file = '/Ian-Vincent-Geyrozaga-CV-Plain.pdf';
       <h2>Languages</h2>
       <p>{profile.languages.join(', ')}</p>
     </main>
-    <script>document.getElementById('print')?.addEventListener('click', () => window.print());</script>
+    <script>import { stamp } from '../../scripts/route'; stamp('cv'); document.getElementById('print')?.addEventListener('click', () => window.print());</script>
   </div>
 </Base>

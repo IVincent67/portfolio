@@ -1,0 +1,46 @@
+---
+import '../styles/page.css';
+import '../styles/route.css';
+// Six stops, in the order of the card. href is where an empty slot leads.
+const slots = [
+  { k: 'drive', n: 'Drive', href: '#experience', icon: 'M3 15V9a2 2 0 0 1 2-2h11l4 4v4M3 15h18M3 11h17M7 16.6m-2 0a2 2 0 1 0 4 0a2 2 0 1 0-4 0M17 16.6m-2 0a2 2 0 1 0 4 0a2 2 0 1 0-4 0' },
+  { k: 'skills', n: 'Skills', href: '#skills', icon: 'M12 3l2.6 5.6 6 .7-4.4 4.2 1.2 6L12 16.5 6.6 19.5l1.2-6L3.4 9.3l6-.7z' },
+  { k: 'play', n: 'Play', href: '#try', icon: 'M8 5v14l11-7z' },
+  { k: 'about', n: 'About', href: '#about', icon: 'M12 4.8m-3.2 0a3.2 3.2 0 1 0 6.4 0a3.2 3.2 0 1 0-6.4 0M5 20c0-4 3-6 7-6s7 2 7 6z' },
+  { k: 'cv', n: 'CV', href: '/cv/', icon: 'M7 3h7l4 4v14H7zM14 3v4h4M10 12h5M10 16h5' },
+  { k: 'contact', n: 'Contact', href: '#contact', icon: 'M3 6h18v12H3zM3 7l9 6 9-6' },
+];
+---
+<dialog id="route" class="pop route" aria-labelledby="route-h">
+  <div class="pop-in tk">
+   <div class="tk-in">
+    <div class="tk-top">
+      <p class="tk-tag" aria-hidden="true">Jeepney route</p>
+      <h2 id="route-h">Route card</h2>
+      <p class="tk-sub">Six stops. Visit a section to stamp it.</p>
+    </div>
+    <div class="tk-body">
+      <ul class="stamps">
+        {slots.map((s, i) => (
+          <li class="stamp" data-k={s.k} style={`--r:${[-7, 5, -3, 8, -6, 4][i]}deg;--ink:${['#B8174F', '#0B7A74', '#8A4B00', '#5B2A8A', '#B8174F', '#0B7A74'][i]}`}>
+            <a class="slot" href={s.href} data-href={s.href}>
+              <span class="ring">
+                <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d={s.icon} /></svg>
+                <b>{s.n}</b>
+              </span>
+              <span class="sr">not stamped</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+    <div class="tk-stub">
+      <p class="tk-pg" id="route-pg" role="status" aria-live="polite">0 of 6 stops</p>
+      <div class="tk-act">
+        <button class="btn sm tk-btn" id="route-reset" type="button">Reset</button>
+        <button class="btn sm tk-btn" type="button" data-close>Close</button>
+      </div>
+    </div>
+   </div>
+  </div>
+</dialog>

@@ -7,9 +7,13 @@ import { layout } from './drive';
 import './skills';
 import './tabbar';
 import './kb';
+import { initSummary } from './summary';
+import { initRoute } from './route';
+import { initHorn } from './horn';
+import { initPage } from './page';
 
 const R = document.documentElement;
-startWorld();
+startWorld(); initSummary(); initRoute(); initHorn(); initPage();
 
 /* motion */
 const motion = $('#motion')!;

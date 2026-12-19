@@ -1,7 +1,7 @@
 import { firefox, webkit } from 'playwright';
 import { done, ok, shotDiff, url } from './kit.mjs';
 await Promise.all([['Firefox', firefox], ['WebKit', webkit]].map(async ([n, e]) => {
-  const b = await e.launch(), p = await (await b.newContext({ viewport: { width: 1280, height: 800 } })).newPage(), errs = []; p.on('pageerror', (x) => errs.push(String(x))); await p.goto(url + '/'); await p.waitForTimeout(3800);
+  const b = await e.launch(), p = await (await b.newContext({ viewport: { width: 1280, height: 800 } })).newPage(), errs = []; p.setDefaultTimeout(10000); p.on('pageerror', (x) => errs.push(String(x))); await p.goto(url + '/'); await p.waitForTimeout(3800);
   ok(`${n}: loading screen leaves and the world moves`, await p.evaluate(() => { const s = getComputedStyle(document.querySelector('.intro')); return s.visibility === 'hidden' || s.display === 'none'; }) && await shotDiff(p, 900));
   await p.evaluate(() => (document.documentElement.style.scrollBehavior = 'auto')); await p.locator('[data-stop]').nth(4).click(); await p.waitForTimeout(1800);
   ok(`${n}: the drive reaches a stop`, await p.evaluate(() => { const r = document.querySelectorAll('.card')[4].getBoundingClientRect(); return Math.abs(r.left + r.width / 2 - innerWidth / 2) < 6; }));

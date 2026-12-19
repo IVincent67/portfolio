@@ -16,6 +16,23 @@ export const KEYS: Record<string, Key[]> = {
     { t: 0.6, sky: ['#3C97C4', '#8DBFDB', '#DCC6DC', '#FFC3A8', '#FFA98E'], sea: ['#4FA3B4', '#27708E'], far: '#A39AC0', near: '#6E6C9C', silh: '#2A1846', stars: 0, win: 0.1, sun: 0.66 },
     { t: 1, sky: ['#2FA9C4', '#62C6D2', '#A6E2DA', '#FFEBD0', '#FFD2B0'], sea: ['#3FB3BE', '#1D7C93'], far: '#8FC7CF', near: '#5C8FA6', silh: '#2A1846', stars: 0, win: 0, sun: 0.42 },
   ],
+  // A full day in Manila, t = hours / 24. Night, dawn about 5:30 to 6:30, day, golden hour 17:00, sunset 17:30 to 18:15, dusk, night.
+  live: [
+    { t: 0, sky: ['#07041A', '#120A35', '#241050', '#3B1A63', '#5A2A72'], sea: ['#33195C', '#0D0628'], far: '#2B1452', near: '#170A33', silh: '#090313', stars: 1, win: 1, sun: 1.25 },
+    { t: 0.1875, sky: ['#07041A', '#120A35', '#241050', '#3B1A63', '#5A2A72'], sea: ['#33195C', '#0D0628'], far: '#2B1452', near: '#170A33', silh: '#090313', stars: 1, win: 1, sun: 1.25 },
+    { t: 0.2292, sky: ['#23205E', '#5C3A86', '#B4588F', '#F28C82', '#FFD59A'], sea: ['#E58A8C', '#3B2260'], far: '#7A4686', near: '#3A1D58', silh: '#160923', stars: 0.15, win: 0.35, sun: 0.78 },
+    { t: 0.25, sky: ['#4E7CB4', '#98A5CE', '#E9ACB8', '#FFC8A0', '#FFE3BA'], sea: ['#7FB0C0', '#3A7090'], far: '#9C8FBE', near: '#6A5F98', silh: '#2A1846', stars: 0, win: 0.12, sun: 0.66 },
+    { t: 0.2708, sky: ['#2FA9C4', '#62C6D2', '#A6E2DA', '#FFEBD0', '#FFD2B0'], sea: ['#3FB3BE', '#1D7C93'], far: '#8FC7CF', near: '#5C8FA6', silh: '#2A1846', stars: 0, win: 0, sun: 0.52 },
+    { t: 0.3333, sky: ['#2FA9C4', '#62C6D2', '#A6E2DA', '#FFEBD0', '#FFD2B0'], sea: ['#3FB3BE', '#1D7C93'], far: '#8FC7CF', near: '#5C8FA6', silh: '#2A1846', stars: 0, win: 0, sun: 0.42 },
+    { t: 0.5, sky: ['#2FA9C4', '#62C6D2', '#A6E2DA', '#FFEBD0', '#FFD2B0'], sea: ['#3FB3BE', '#1D7C93'], far: '#8FC7CF', near: '#5C8FA6', silh: '#2A1846', stars: 0, win: 0, sun: 0.36 },
+    { t: 0.6667, sky: ['#2FA9C4', '#62C6D2', '#A6E2DA', '#FFEBD0', '#FFD2B0'], sea: ['#3FB3BE', '#1D7C93'], far: '#8FC7CF', near: '#5C8FA6', silh: '#2A1846', stars: 0, win: 0, sun: 0.44 },
+    { t: 0.7083, sky: ['#3C97C4', '#8DBFDB', '#DCC6DC', '#FFC3A8', '#FFA98E'], sea: ['#4FA3B4', '#27708E'], far: '#A39AC0', near: '#6E6C9C', silh: '#2A1846', stars: 0, win: 0.1, sun: 0.58 },
+    { t: 0.7222, sky: ['#3C97C4', '#8DBFDB', '#DCC6DC', '#FFC3A8', '#FFA98E'], sea: ['#4FA3B4', '#27708E'], far: '#A39AC0', near: '#6E6C9C', silh: '#2A1846', stars: 0, win: 0.1, sun: 0.6 },
+    { t: 0.7326, sky: ['#2A1057', '#6B1D7C', '#C92F7E', '#FF6F61', '#FFB765'], sea: ['#F0607A', '#3A145C'], far: '#6A2470', near: '#2B0F45', silh: '#12061F', stars: 0, win: 0.12, sun: 0.64 },
+    { t: 0.7813, sky: ['#180A3E', '#3F1464', '#83206F', '#C9446C', '#F08A62'], sea: ['#A83A72', '#220C44'], far: '#4A1A62', near: '#220C3C', silh: '#0F051B', stars: 0.4, win: 0.7, sun: 0.86 },
+    { t: 0.8333, sky: ['#07041A', '#120A35', '#241050', '#3B1A63', '#5A2A72'], sea: ['#33195C', '#0D0628'], far: '#2B1452', near: '#170A33', silh: '#090313', stars: 1, win: 1, sun: 1.25 },
+    { t: 1, sky: ['#07041A', '#120A35', '#241050', '#3B1A63', '#5A2A72'], sea: ['#33195C', '#0D0628'], far: '#2B1452', near: '#170A33', silh: '#090313', stars: 1, win: 1, sun: 1.25 },
+  ],
 };
 
 export const rgb = (h: string): RGB => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)) as RGB;
@@ -33,7 +50,7 @@ export function rr(c: CanvasRenderingContext2D, x: number, y: number, w: number,
 }
 
 /* palette: one entry per time step. The sky and sea of all steps live in one atlas, one column each. */
-export const STEPS = 65, SKY_H = 256, SEA_H = 32;
+export const STEPS = 97, SKY_H = 256, SEA_H = 32;
 export interface Pal { far: string[]; near: string[]; silh: string[]; stars: Float32Array; win: Float32Array; sun: Float32Array; atlas: HTMLCanvasElement }
 export function makePal(K: Key[]): Pal {
   const atlas = sheet(STEPS, SKY_H + SEA_H), x = atlas.getContext('2d')!;

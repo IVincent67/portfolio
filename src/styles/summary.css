@@ -1,0 +1,4 @@
+/* the 60-second dialog: a solid panel on a dim backdrop */
+.sum-text{font-size:1.12rem;line-height:1.62;margin:1rem 0 .4rem;max-width:none}
+.sum-note{min-height:1.5em;font-size:.98rem;color:var(--muted);margin:0 0 .8rem}
+.pop-act{display:flex;flex-wrap:wrap;gap:.6rem}

@@ -31,6 +31,8 @@ const { title = `${profile.brand} | ${profile.name}`, description = `${profile.n
         var R = document.documentElement, get = function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } };
         R.classList.add('js');
         if (get('theme') === 'day') R.dataset.theme = 'day';
+        // Live sky: Manila is UTC+8 all year, day colors from 06:00 to 17:30. Same hours as live.ts.
+        if (get('theme') === 'live') { var d = new Date(), t = ((d.getUTCHours() + 8) % 24) * 60 + d.getUTCMinutes(); R.dataset.sky = 'live'; R.dataset.theme = t >= 360 && t < 1050 ? 'day' : 'sunset'; }
         // Motion is on unless the visitor turned it off. Devices that ask for less get the gentle version.
         var m = get('motion'), sys = matchMedia('(prefers-reduced-motion: reduce)').matches;
         R.dataset.motion = m === 'calm' ? 'calm' : 'full';
@@ -38,6 +40,8 @@ const { title = `${profile.brand} | ${profile.name}`, description = `${profile.n
           R.setAttribute('data-gentle', '');
           if (!m && !get('told')) { R.dataset.ask = 'motion'; try { localStorage.setItem('told', '1'); } catch (e) {} }
         }
+        // Page change: skipped when motion is off. It must be inline, the event fires before module scripts run.
+        addEventListener('pagereveal', function (e) { var v = e.viewTransition; if (!v) return; if (R.dataset.motion === 'calm') { v.skipTransition(); return; } if (!R.hasAttribute('data-gentle')) R.setAttribute('data-vt', ''); });
         try { if (sessionStorage.getItem('seen')) R.dataset.seen = '1'; } catch (e) {}
       })();
     </script>

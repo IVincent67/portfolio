@@ -2,6 +2,7 @@
 import Base from '../layouts/Base.astro';
 import PersonLd from '../components/PersonLd.astro';
 import '../styles/cv.css';
+import '../styles/page.css';
 import { profile, jobs, cvSkills, education, range } from '../data/profile';
 const file = '/Ian-Vincent-Geyrozaga-CV.pdf';
 const plain = '/Ian-Vincent-Geyrozaga-CV-Plain.pdf';
@@ -27,5 +28,10 @@ const plain = '/Ian-Vincent-Geyrozaga-CV-Plain.pdf';
       {[...jobs].reverse().map((j) => <article><p class="d">{range(j)}{j.note && <span class="jnote"> ({j.note})</span>}</p><h3>{j.role}</h3><p class="c">{j.company}</p><ul>{j.points.map((p) => <li>{p}</li>)}</ul></article>)}
     </div>
   </main>
-  <script>document.getElementById('print')?.addEventListener('click', () => window.print());</script>
+  <script>
+    import { initPage } from '../scripts/page';
+    import { stamp } from '../scripts/route';
+    document.getElementById('print')?.addEventListener('click', () => window.print());
+    initPage(); stamp('cv');
+  </script>
 </Base>

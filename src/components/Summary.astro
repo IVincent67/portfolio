@@ -1,0 +1,18 @@
+---
+import '../styles/page.css';
+import '../styles/summary.css';
+import { summary60 } from '../data/profile';
+---
+<dialog id="sum" class="pop" aria-labelledby="sum-h">
+  <div class="pop-in panel">
+    <h2 id="sum-h">60-second version</h2>
+    <p class="sum-text" id="sum-text">{summary60}</p>
+    <p class="sum-note" id="sum-note" role="status" aria-live="polite"></p>
+    <div class="pop-act">
+      <button class="btn sm" id="sum-copy" type="button">Copy</button>
+      <a class="btn sm alt" href="/cv/">View CV</a>
+      <a class="btn sm alt" href="#contact" id="sum-contact">Send a message</a>
+      <button class="btn sm alt" type="button" data-close>Close</button>
+    </div>
+  </div>
+</dialog>
